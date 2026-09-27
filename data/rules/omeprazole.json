@@ -1,0 +1,104 @@
+{
+  "drug": "omeprazole",
+  "label_set_id": "062800b1-790a-41c3-a8be-94143d2c7fb6",
+  "label_effective_time": "20260801",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-09-27T16:00:30+00:00",
+  "rules": {
+    "frequency": {
+      "times_per_day": 1,
+      "min_hours_between_doses": null,
+      "quote": "20 mg once daily"
+    },
+    "food": {
+      "requirement": "before_meal",
+      "minutes_before_food": null,
+      "hours_after_food": null,
+      "quote": "Take omeprazole delayed-release capsules before meals."
+    },
+    "specific_foods": [],
+    "time_of_day": {
+      "when": null,
+      "quote": null
+    },
+    "separations": [
+      {
+        "from": "clopidogrel",
+        "hours_before": 12,
+        "hours_after": 12,
+        "quote": "the drugs were administered 12 hours apart"
+      },
+      {
+        "from": "atazanavir",
+        "hours_before": 2,
+        "hours_after": null,
+        "quote": "omeprazole (40 mg daily, 2 hours before atazanavir)"
+      }
+    ],
+    "other_instructions": [
+      {
+        "instruction": "Swallow omeprazole delayed-release capsules whole; do not chew.",
+        "quote": "Swallow omeprazole delayed-release capsules whole; do not chew."
+      },
+      {
+        "instruction": "If unable to swallow, open capsule and mix pellets with applesauce before swallowing.",
+        "quote": "Place one tablespoon of applesauce into a clean container... Open the capsule... Mix the pellets with the applesauce. Swallow applesauce and pellets immediately with a glass of cool water"
+      }
+    ],
+    "missed_dose": {
+      "policy": "If a dose is missed, administer as soon as possible. However, if the next scheduled dose is due, do not take the missed dose, and take the next dose on time. Do not take two doses at one time to make up for a missed dose.",
+      "quote": "If a dose is missed, administer as soon as possible. However, if the next scheduled dose is due, do not take the missed dose, and take the next dose on time. Do not take two doses at one time to make up for a missed dose."
+    },
+    "side_effects": {
+      "common": [
+        {
+          "effect": "headache",
+          "quote": "headache (7%)"
+        },
+        {
+          "effect": "abdominal pain",
+          "quote": "abdominal pain (5%)"
+        },
+        {
+          "effect": "nausea",
+          "quote": "nausea (4%)"
+        },
+        {
+          "effect": "diarrhea",
+          "quote": "diarrhea (4%)"
+        },
+        {
+          "effect": "vomiting",
+          "quote": "vomiting (3%)"
+        },
+        {
+          "effect": "flatulence",
+          "quote": "flatulence (3%)"
+        }
+      ],
+      "serious": [
+        {
+          "effect": "Cyanocobalamin (Vitamin B-12) Deficiency",
+          "quote": "Cyanocobalamin (Vitamin B-12) Deficiency"
+        },
+        {
+          "effect": "Hypomagnesemia and Mineral Metabolism",
+          "quote": "Hypomagnesemia and Mineral Metabolism"
+        },
+        {
+          "effect": "Fundic Gland Polyps",
+          "quote": "Fundic Gland Polyps"
+        }
+      ],
+      "timing_or_food_linked": []
+    }
+  },
+  "unverified_quotes": [
+    {
+      "rule": "other_instructions[1]",
+      "quote": "Place one tablespoon of applesauce into a clean container... Open the capsule... Mix the pellets with the applesauce. Swallow applesauce and pellets immediately with a glass of cool water",
+      "closest": "Place one tablespoon of applesauce into a clean container (e.g., empty bowl).",
+      "similarity": 0.52
+    }
+  ]
+}

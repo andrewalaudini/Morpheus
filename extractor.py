@@ -5,9 +5,11 @@
     python extractor.py --force      # ignore the cache and re-extract
 
 Every rule carries the exact label sentence behind it. After extraction, each quote
-is checked against the label text; quotes that aren't really there are listed under
-"unverified_quotes" so they can't reach "See the source" unnoticed.
+is checked against the label text. A lightly reworded quote is swapped for the real
+sentence (original kept in "quote_repaired_from"); anything else is listed under
+"unverified_quotes" so it can't reach "See the source" unnoticed.
 """
+import difflib
 import json
 import os
 import re
@@ -16,10 +18,12 @@ from datetime import datetime, timezone
 
 from config import GROQ_API_KEY
 from fetch_test_labels import TEST_DRUGS, LABEL_DIR, slug
-from label_excerpts import excerpt
+from label_excerpts import excerpt, sentences
 
 RULES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'rules')
-MODEL = os.getenv('GROQ_MODEL', 'llama-3.3-70b-versatile')
+MODEL = os.getenv('GROQ_MODEL', 'openai/gpt-oss-120b')
+ATTEMPTS = 2        # the model occasionally returns malformed JSON
+REPAIR_MIN = 0.85   # how close a reworded quote must be to a real label sentence to swap it in
 
 SYSTEM_PROMPT = '''You read US drug labels and extract the rules a patient needs to schedule their doses.
 
@@ -44,7 +48,7 @@ Return one JSON object with exactly these keys:
     "from": str,                     // the other drug or product, e.g. "calcium carbonate", "antacids"
     "hours_before": number|null,     // THIS drug at least N hours BEFORE the other
     "hours_after": number|null,      // THIS drug at least N hours AFTER the other
-    "quote": str
+    "quote": str                     // "N hours apart" (either order) -> hours_before = hours_after = N
   }],
   "other_instructions": [{"instruction": str, "quote": str}],           // e.g. stay upright 30 minutes
   "missed_dose": {"policy": str|null, "quote": str|null},
@@ -83,9 +87,39 @@ def _quotes(rules):
     return found
 
 
-def unverified_quotes(rules, label):
+def repair_quotes(rules, label):
+    """Swap lightly reworded quotes for the real label sentence; return the ones that can't be fixed."""
     full = _normalize(' '.join(label['sections'].values()))
-    return [{'rule': path, 'quote': q} for path, q in _quotes(rules) if _normalize(q) not in full]
+    label_sents = [s for text in label['sections'].values() for s in sentences(text)]
+    unverified = []
+
+    def fix(node, path):
+        if isinstance(node, dict):
+            for k, v in list(node.items()):
+                if k == 'quote' and isinstance(v, str) and v.strip() and _normalize(v) not in full:
+                    best, score = _closest(v, label_sents)
+                    if score >= REPAIR_MIN:
+                        node[k] = best
+                        node['quote_repaired_from'] = v
+                    else:
+                        unverified.append({'rule': path, 'quote': v, 'closest': best, 'similarity': round(score, 2)})
+                elif isinstance(v, (dict, list)):
+                    fix(v, f'{path}.{k}' if path else k)
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                fix(v, f'{path}[{i}]')
+    fix(rules, '')
+    return unverified
+
+
+def _closest(quote, label_sents):
+    target = _normalize(quote)
+    best, best_score = None, 0.0
+    for s in label_sents:
+        score = difflib.SequenceMatcher(None, target, _normalize(s), autojunk=False).ratio()
+        if score > best_score:
+            best, best_score = s, score
+    return best, best_score
 
 
 def _call_llm(drug, label_text):
@@ -121,7 +155,14 @@ def get_rules(name, force=False):
             cached = json.load(f)
         if cached.get('label_set_id') == label['set_id']:
             return cached
-    rules = _call_llm(name, _label_text(label))
+    for attempt in range(ATTEMPTS):
+        try:
+            rules = _call_llm(name, _label_text(label))
+            break
+        except Exception:
+            if attempt == ATTEMPTS - 1:
+                raise
+    unverified = repair_quotes(rules, label)
     record = {
         'drug': name,
         'label_set_id': label['set_id'],
@@ -129,7 +170,7 @@ def get_rules(name, force=False):
         'model': MODEL,
         'extracted_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
         'rules': rules,
-        'unverified_quotes': unverified_quotes(rules, label),
+        'unverified_quotes': unverified,
     }
     os.makedirs(RULES_DIR, exist_ok=True)
     with open(path, 'w') as f:
@@ -151,7 +192,9 @@ def main(args):
             continue
         bad = record['unverified_quotes']
         total = len(_quotes(record['rules']))
+        repaired = json.dumps(record['rules']).count('quote_repaired_from')
         print(f"✓ {name}: {total} quoted rules, {total - len(bad)} quotes found in label"
+              + (f" ({repaired} lightly reworded, fixed)" if repaired else '')
               + (f" — CHECK: {', '.join(b['rule'] for b in bad)}" if bad else ''))
     return 1 if failures else 0
 

@@ -1,0 +1,42 @@
+{
+  "drug": "calcium carbonate",
+  "label_set_id": "0e78664a-ccbb-4b8b-a533-a78d243f8ce8",
+  "label_effective_time": "20250908",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-09-27T15:58:28+00:00",
+  "rules": {
+    "frequency": {
+      "times_per_day": null,
+      "min_hours_between_doses": 2,
+      "quote": "Chew 2 tablets every 2 or 3 hours as symptoms occur or as directed by a physician."
+    },
+    "food": {
+      "requirement": null,
+      "minutes_before_food": null,
+      "hours_after_food": null,
+      "quote": null
+    },
+    "specific_foods": [],
+    "time_of_day": {
+      "when": null,
+      "quote": null
+    },
+    "separations": [],
+    "other_instructions": [
+      {
+        "instruction": "Do not take more than 19 tablets in 24 hours",
+        "quote": "Do not take more than 19 tablets in 24 hours."
+      }
+    ],
+    "missed_dose": {
+      "policy": null,
+      "quote": null
+    },
+    "side_effects": {
+      "common": [],
+      "serious": [],
+      "timing_or_food_linked": []
+    }
+  },
+  "unverified_quotes": []
+}

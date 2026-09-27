@@ -1,0 +1,126 @@
+{
+  "drug": "ciprofloxacin",
+  "label_set_id": "47d1e4c5-f669-4aca-9e8c-0d6bb833b859",
+  "label_effective_time": "20260831",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-09-27T16:04:12+00:00",
+  "rules": {
+    "frequency": {
+      "times_per_day": 2,
+      "min_hours_between_doses": 12,
+      "quote": "500 to 750 mg every 12 hours"
+    },
+    "food": {
+      "requirement": "any",
+      "minutes_before_food": null,
+      "hours_after_food": null,
+      "quote": "Ciprofloxacin tablets may be taken with or without food."
+    },
+    "specific_foods": [
+      {
+        "food": "milk",
+        "rule": "avoid taking alone; can be taken with a meal containing it",
+        "quote": "With Dairy Products Concomitant administration of ciprofloxacin tablets with dairy products (like milk or yogurt) or calcium-fortified juices alone should be avoided since decreased absorption is possible; however, ciprofloxacin tablets may be taken with a meal that contains these products.",
+        "quote_repaired_from": "Avoid concomitant administration of ciprofloxacin with dairy products (like milk or yogurt) or calcium-fortified juices alone should be avoided since decreased absorption is possible; however, ciprofloxacin tablets may be taken with a meal that contains these products."
+      },
+      {
+        "food": "yogurt",
+        "rule": "avoid taking alone; can be taken with a meal containing it",
+        "quote": "With Dairy Products Concomitant administration of ciprofloxacin tablets with dairy products (like milk or yogurt) or calcium-fortified juices alone should be avoided since decreased absorption is possible; however, ciprofloxacin tablets may be taken with a meal that contains these products.",
+        "quote_repaired_from": "Avoid concomitant administration of ciprofloxacin with dairy products (like milk or yogurt) or calcium-fortified juices alone should be avoided since decreased absorption is possible; however, ciprofloxacin tablets may be taken with a meal that contains these products."
+      },
+      {
+        "food": "calcium-fortified juices",
+        "rule": "avoid taking alone; can be taken with a meal containing it",
+        "quote": "With Dairy Products Concomitant administration of ciprofloxacin tablets with dairy products (like milk or yogurt) or calcium-fortified juices alone should be avoided since decreased absorption is possible; however, ciprofloxacin tablets may be taken with a meal that contains these products.",
+        "quote_repaired_from": "Avoid concomitant administration of ciprofloxacin with dairy products (like milk or yogurt) or calcium-fortified juices alone should be avoided since decreased absorption is possible; however, ciprofloxacin tablets may be taken with a meal that contains these products."
+      },
+      {
+        "food": "magnesium/aluminum antacids",
+        "rule": "administer at least 2 hours before or 6 hours after",
+        "quote": "Administer ciprofloxacin tablets at least 2 hours before or 6 hours after magnesium/aluminum antacids; polymeric phosphate binders (for example, sevelamer, lanthanum carbonate) or sucralfate; Videx \u00ae (didanosine) chewable/buffered tablets or pediatric powder for oral solution; other highly buffered drugs; or other products containing calcium, iron or zinc."
+      },
+      {
+        "food": "calcium",
+        "rule": "administer at least 2 hours before or 6 hours after",
+        "quote": "Administer ciprofloxacin tablets at least 2 hours before or 6 hours after magnesium/aluminum antacids; polymeric phosphate binders (for example, sevelamer, lanthanum carbonate) or sucralfate; Videx \u00ae (didanosine) chewable/buffered tablets or pediatric powder for oral solution; other highly buffered drugs; or other products containing calcium, iron or zinc."
+      },
+      {
+        "food": "iron",
+        "rule": "administer at least 2 hours before or 6 hours after",
+        "quote": "Administer ciprofloxacin tablets at least 2 hours before or 6 hours after magnesium/aluminum antacids; polymeric phosphate binders (for example, sevelamer, lanthanum carbonate) or sucralfate; Videx \u00ae (didanosine) chewable/buffered tablets or pediatric powder for oral solution; other highly buffered drugs; or other products containing calcium, iron or zinc."
+      },
+      {
+        "food": "zinc",
+        "rule": "administer at least 2 hours before or 6 hours after",
+        "quote": "Administer ciprofloxacin tablets at least 2 hours before or 6 hours after magnesium/aluminum antacids; polymeric phosphate binders (for example, sevelamer, lanthanum carbonate) or sucralfate; Videx \u00ae (didanosine) chewable/buffered tablets or pediatric powder for oral solution; other highly buffered drugs; or other products containing calcium, iron or zinc."
+      }
+    ],
+    "time_of_day": {
+      "when": "any",
+      "quote": "Take ciprofloxacin tablets in the morning and evening at about the same time each day."
+    },
+    "separations": [
+      {
+        "from": "multivalent cation\u2011containing products",
+        "hours_before": 2,
+        "hours_after": 6,
+        "quote": "Administer ciprofloxacin tablets at least 2 hours before or 6 hours after magnesium/aluminum antacids; polymeric phosphate binders (for example, sevelamer, lanthanum carbonate) or sucralfate; Videx \u00ae (didanosine) chewable/buffered tablets or pediatric powder for oral solution; other highly buffered drugs; or other products containing calcium, iron or zinc."
+      }
+    ],
+    "other_instructions": [
+      {
+        "instruction": "Assure adequate hydration of patients receiving ciprofloxacin tablets to prevent the formation of highly concentrated urine.",
+        "quote": "Assure adequate hydration of patients receiving ciprofloxacin tablets to prevent the formation of highly concentrated urine."
+      }
+    ],
+    "missed_dose": {
+      "policy": "If a dose is missed, take it any time but not later than 6\u202fhours before the next scheduled dose; if less than 6\u202fhours remain, skip the missed dose and continue with the next scheduled dose.",
+      "quote": "If a dose is missed, it should be taken anytime but not later than 6 hours prior to the next scheduled dose. If less than 6 hours remain before the next dose, the missed dose should not be taken and treatment should be continued as prescribed with the next scheduled dose."
+    },
+    "side_effects": {
+      "common": [
+        {
+          "effect": "nausea",
+          "quote": "The most common adverse reactions \u22651% were nausea, diarrhea, liver function tests abnormal, vomiting, and rash."
+        },
+        {
+          "effect": "diarrhea",
+          "quote": "The most common adverse reactions \u22651% were nausea, diarrhea, liver function tests abnormal, vomiting, and rash."
+        },
+        {
+          "effect": "liver function tests abnormal",
+          "quote": "The most common adverse reactions \u22651% were nausea, diarrhea, liver function tests abnormal, vomiting, and rash."
+        },
+        {
+          "effect": "vomiting",
+          "quote": "The most common adverse reactions \u22651% were nausea, diarrhea, liver function tests abnormal, vomiting, and rash."
+        },
+        {
+          "effect": "rash",
+          "quote": "The most common adverse reactions \u22651% were nausea, diarrhea, liver function tests abnormal, vomiting, and rash."
+        }
+      ],
+      "serious": [
+        {
+          "effect": "tendinitis and tendon rupture",
+          "quote": "Tendinitis and tendon rupture"
+        },
+        {
+          "effect": "peripheral neuropathy",
+          "quote": "Peripheral neuropathy"
+        },
+        {
+          "effect": "central nervous system effects",
+          "quote": "Central nervous system effects"
+        },
+        {
+          "effect": "exacerbation of myasthenia gravis",
+          "quote": "Exacerbation of myasthenia gravis"
+        }
+      ],
+      "timing_or_food_linked": []
+    }
+  },
+  "unverified_quotes": []
+}

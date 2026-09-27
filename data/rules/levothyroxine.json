@@ -1,0 +1,95 @@
+{
+  "drug": "levothyroxine",
+  "label_set_id": "2f0657d5-3e5c-4249-bfaa-7f5ef1528672",
+  "label_effective_time": "20210101",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-09-27T15:57:25+00:00",
+  "rules": {
+    "frequency": {
+      "times_per_day": null,
+      "min_hours_between_doses": null,
+      "quote": null
+    },
+    "food": {
+      "requirement": "empty_stomach",
+      "minutes_before_food": 30,
+      "hours_after_food": null,
+      "quote": "Levothyroxine Sodium Tablets, USP should be taken in the morning on an empty stomach, at least one-half hour to one hour before any food is eaten."
+    },
+    "specific_foods": [
+      {
+        "food": "soybean flour (infant formula)",
+        "rule": "may bind and decrease absorption",
+        "quote": "Soybean flour (infant formula), cotton seed meal, walnuts, and dietary fiber may bind and decrease the absorption of levothyroxine sodium from the GI tract."
+      },
+      {
+        "food": "cotton seed meal",
+        "rule": "may bind and decrease absorption",
+        "quote": "Soybean flour (infant formula), cotton seed meal, walnuts, and dietary fiber may bind and decrease the absorption of levothyroxine sodium from the GI tract."
+      },
+      {
+        "food": "walnuts",
+        "rule": "may bind and decrease absorption",
+        "quote": "Soybean flour (infant formula), cotton seed meal, walnuts, and dietary fiber may bind and decrease the absorption of levothyroxine sodium from the GI tract."
+      },
+      {
+        "food": "dietary fiber",
+        "rule": "may bind and decrease absorption",
+        "quote": "Soybean flour (infant formula), cotton seed meal, walnuts, and dietary fiber may bind and decrease the absorption of levothyroxine sodium from the GI tract."
+      }
+    ],
+    "time_of_day": {
+      "when": "morning",
+      "quote": "Levothyroxine Sodium Tablets, USP should be taken in the morning on an empty stomach, at least one-half hour to one hour before any food is eaten."
+    },
+    "separations": [
+      {
+        "from": "antacids",
+        "hours_before": 4,
+        "hours_after": 4,
+        "quote": "Levothyroxine Sodium Tablets, USP should be taken at least 4 hours apart from drugs that are known to interfere with its absorption."
+      },
+      {
+        "from": "bile acid sequestrants",
+        "hours_before": 4,
+        "hours_after": 4,
+        "quote": "Levothyroxine Sodium Tablets, USP should be taken at least 4 hours apart from drugs that are known to interfere with its absorption."
+      },
+      {
+        "from": "calcium carbonate",
+        "hours_before": 4,
+        "hours_after": 4,
+        "quote": "Levothyroxine Sodium Tablets, USP should be taken at least 4 hours apart from drugs that are known to interfere with its absorption."
+      },
+      {
+        "from": "ferrous sulfate",
+        "hours_before": 4,
+        "hours_after": 4,
+        "quote": "Levothyroxine Sodium Tablets, USP should be taken at least 4 hours apart from drugs that are known to interfere with its absorption."
+      },
+      {
+        "from": "orlistat",
+        "hours_before": 4,
+        "hours_after": 4,
+        "quote": "Levothyroxine Sodium Tablets, USP should be taken at least 4 hours apart from drugs that are known to interfere with its absorption."
+      },
+      {
+        "from": "sucralfate",
+        "hours_before": 4,
+        "hours_after": 4,
+        "quote": "Levothyroxine Sodium Tablets, USP should be taken at least 4 hours apart from drugs that are known to interfere with its absorption."
+      }
+    ],
+    "other_instructions": [],
+    "missed_dose": {
+      "policy": null,
+      "quote": null
+    },
+    "side_effects": {
+      "common": [],
+      "serious": [],
+      "timing_or_food_linked": []
+    }
+  },
+  "unverified_quotes": []
+}
