@@ -21,6 +21,7 @@ OPENFDA_API_KEY=optional_raises_rate_limit
 ```
 python app.py                 # http://localhost:5000 → login → dashboard
 python fetch_test_labels.py   # RxNorm + openFDA labels for the 8 test drugs → data/labels/
+python extractor.py           # Groq reads each label → rules with quotes → data/rules/
 ```
 
 ## Files
@@ -30,5 +31,7 @@ python fetch_test_labels.py   # RxNorm + openFDA labels for the 8 test drugs →
 - `rxnorm.py`: typed drug name → RxNorm ingredient + ID; autocomplete suggestions
 - `openfda.py`: picks the best oral, single-ingredient label; FAERS counts
 - `fetch_test_labels.py`: fetches and caches the 8 test-drug labels
+- `extractor.py`: LLM turns a label into rules, checks every quote is really in the label, caches per drug
+- `label_excerpts.py`: trims labels to the rule-bearing text (used for the answer key and the extractor)
 
 On Render, set the service's root directory to `morpheus/`.

@@ -46,15 +46,6 @@ def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (user_id) REFERENCES users(id)
         );
-
-        -- Rules the LLM extracted from a label, cached per drug
-        CREATE TABLE IF NOT EXISTS drug_rules (
-            ingredient TEXT PRIMARY KEY,
-            label_set_id TEXT,
-            label_effective_time TEXT,
-            rules_json TEXT NOT NULL,
-            extracted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        );
     ''')
     db.commit()
     db.close()

@@ -1,0 +1,160 @@
+"""LLM reads a drug label -> timing/food/spacing/side-effect rules as JSON, cached per drug.
+
+    python extractor.py              # extract all eight test drugs (uses cache)
+    python extractor.py metformin    # just one
+    python extractor.py --force      # ignore the cache and re-extract
+
+Every rule carries the exact label sentence behind it. After extraction, each quote
+is checked against the label text; quotes that aren't really there are listed under
+"unverified_quotes" so they can't reach "See the source" unnoticed.
+"""
+import json
+import os
+import re
+import sys
+from datetime import datetime, timezone
+
+from config import GROQ_API_KEY
+from fetch_test_labels import TEST_DRUGS, LABEL_DIR, slug
+from label_excerpts import excerpt
+
+RULES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'rules')
+MODEL = os.getenv('GROQ_MODEL', 'llama-3.3-70b-versatile')
+
+SYSTEM_PROMPT = '''You read US drug labels and extract the rules a patient needs to schedule their doses.
+
+Use ONLY the label text you are given. Never add general medical knowledge: if the label does not
+state a rule, use null (or an empty list). A missing rule is correct; an invented one is dangerous.
+
+Every "quote" must be copied word for word from the label text: one sentence or less, no paraphrasing,
+no "..." joins. Pick the sentence that states the rule most directly.
+
+Return one JSON object with exactly these keys:
+{
+  "frequency": {"times_per_day": int|null, "min_hours_between_doses": number|null, "quote": str|null},
+  "food": {
+    "requirement": "with_food" | "empty_stomach" | "before_meal" | "any" | null,
+    "minutes_before_food": number|null,      // e.g. "30 minutes before the first food" -> 30
+    "hours_after_food": number|null,
+    "quote": str|null
+  },
+  "specific_foods": [{"food": str, "rule": str, "quote": str}],          // e.g. grapefruit, dairy, coffee
+  "time_of_day": {"when": "morning" | "evening" | "bedtime" | "any" | null, "quote": str|null},
+  "separations": [{
+    "from": str,                     // the other drug or product, e.g. "calcium carbonate", "antacids"
+    "hours_before": number|null,     // THIS drug at least N hours BEFORE the other
+    "hours_after": number|null,      // THIS drug at least N hours AFTER the other
+    "quote": str
+  }],
+  "other_instructions": [{"instruction": str, "quote": str}],           // e.g. stay upright 30 minutes
+  "missed_dose": {"policy": str|null, "quote": str|null},
+  "side_effects": {
+    "common": [{"effect": str, "quote": str}],
+    "serious": [{"effect": str, "quote": str}],
+    "timing_or_food_linked": [{"effect": str, "linked_to": str, "quote": str}]
+  }
+}
+Use typical adult oral dosing for frequency. List at most 8 common and 8 serious side effects.'''
+
+
+def _label_text(label):
+    return '\n\n'.join(f'### {name}\n{text}' for name, text in excerpt(label))
+
+
+def _normalize(text):
+    return re.sub(r'[^a-z0-9]+', ' ', text.lower()).strip()
+
+
+def _quotes(rules):
+    """Every (path, quote) in the rules, wherever it sits."""
+    found = []
+
+    def walk(node, path):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k == 'quote' and isinstance(v, str) and v.strip():
+                    found.append((path, v))
+                else:
+                    walk(v, f'{path}.{k}' if path else k)
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                walk(v, f'{path}[{i}]')
+    walk(rules, '')
+    return found
+
+
+def unverified_quotes(rules, label):
+    full = _normalize(' '.join(label['sections'].values()))
+    return [{'rule': path, 'quote': q} for path, q in _quotes(rules) if _normalize(q) not in full]
+
+
+def _call_llm(drug, label_text):
+    from groq import Groq
+    client = Groq(api_key=GROQ_API_KEY)
+    response = client.chat.completions.create(
+        model=MODEL,
+        temperature=0,
+        response_format={'type': 'json_object'},
+        messages=[
+            {'role': 'system', 'content': SYSTEM_PROMPT},
+            {'role': 'user', 'content': f'Drug: {drug}\n\nLabel text:\n\n{label_text}'},
+        ],
+    )
+    return json.loads(response.choices[0].message.content)
+
+
+def rules_path(name):
+    return os.path.join(RULES_DIR, f'{slug(name)}.json')
+
+
+def load_label(name):
+    with open(os.path.join(LABEL_DIR, f'{slug(name)}.json')) as f:
+        return json.load(f)['label']
+
+
+def get_rules(name, force=False):
+    """Cached rules for a drug; extracts (and caches) them if missing or the label changed."""
+    label = load_label(name)
+    path = rules_path(name)
+    if not force and os.path.exists(path):
+        with open(path) as f:
+            cached = json.load(f)
+        if cached.get('label_set_id') == label['set_id']:
+            return cached
+    rules = _call_llm(name, _label_text(label))
+    record = {
+        'drug': name,
+        'label_set_id': label['set_id'],
+        'label_effective_time': label['effective_time'],
+        'model': MODEL,
+        'extracted_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        'rules': rules,
+        'unverified_quotes': unverified_quotes(rules, label),
+    }
+    os.makedirs(RULES_DIR, exist_ok=True)
+    with open(path, 'w') as f:
+        json.dump(record, f, indent=2)
+    return record
+
+
+def main(args):
+    force = '--force' in args
+    names = [a for a in args if a != '--force']
+    names = [' '.join(names).lower()] if names else list(TEST_DRUGS)
+    failures = 0
+    for name in names:
+        try:
+            record = get_rules(name, force=force)
+        except Exception as e:
+            failures += 1
+            print(f'✗ {name}: {e}')
+            continue
+        bad = record['unverified_quotes']
+        total = len(_quotes(record['rules']))
+        print(f"✓ {name}: {total} quoted rules, {total - len(bad)} quotes found in label"
+              + (f" — CHECK: {', '.join(b['rule'] for b in bad)}" if bad else ''))
+    return 1 if failures else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
