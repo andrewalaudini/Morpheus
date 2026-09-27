@@ -1,0 +1,47 @@
+{
+  "query": "calcium carbonate",
+  "fetched_at": "2026-09-27T14:58:55+00:00",
+  "rxnorm": {
+    "rxcui": "1897",
+    "ingredient": "calcium carbonate",
+    "matched": "calcium carbonate"
+  },
+  "label": {
+    "ingredient": "calcium carbonate",
+    "set_id": "0e78664a-ccbb-4b8b-a533-a78d243f8ce8",
+    "label_id": "3e4c0228-0da9-699a-e063-6294a90acf23",
+    "effective_time": "20250908",
+    "version": "12",
+    "brand_name": [
+      "PhysiciansCare Antacid"
+    ],
+    "generic_name": [
+      "CALCIUM CARBONATE"
+    ],
+    "manufacturer_name": [
+      "Acme United Corporation"
+    ],
+    "product_type": [
+      "HUMAN OTC DRUG"
+    ],
+    "route": [
+      "ORAL"
+    ],
+    "rxcui": [
+      "313884"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0e78664a-ccbb-4b8b-a533-a78d243f8ce8",
+    "labels_considered": 60,
+    "sections": {
+      "indications_and_usage": "Uses relieves \u25a0 acid indigestion \u25a0 sour stomach \u25a0 heartburn \u25a0 upset stomach associated with these symptoms",
+      "dosage_and_administration": "Directions do not use more than directed Adults and children (12 years and older) Chew 2 tablets every 2 or 3 hours as symptoms occur or as directed by a physician. Do not take more than 19 tablets in 24 hours. Children under 12 years: Do not give to children under 12 years of age",
+      "warnings": "Warnings",
+      "information_for_patients": "Other information each tablet contains 168 mg of elemental calcium phenylketonurics: contains phenylalanine 1.5 mg per tablet store at room temperature 59-86F (15-30C) in a dry place tamper-evident sealed packets do not use any opened or torn packets",
+      "active_ingredient": "Drug Facts Active Ingredient (in each tablet) Calcium Carbonate 420 mg",
+      "purpose": "Purpose Antacid",
+      "ask_doctor_or_pharmacist": "Ask a doctor or pharmacist before use if you are taking a prescription drug. Antacids may interact with certain prescription drugs.",
+      "when_using": "When using this product do not take more than 19 tablets in 24 hours do not use the maximum dosage for more than 2 weeks except under the advice and supervision of a physician do not exceed recommended dosage",
+      "stop_use": "Stop using this product and ask a doctor if symptoms last more than 2 weeks"
+    }
+  }
+}
