@@ -98,12 +98,19 @@ only to check with a professional. Show this clearly in the UI and in the demo.
 ## Test set (build first, with a hand-written answer key)
 - Levothyroxine: empty stomach, morning, away from calcium/iron/antacids.
 - Alendronate: first thing in the morning before food, stay upright afterward.
-- Calcium carbonate: with food.
+- Calcium carbonate: ~~with food~~ — not on the label (openFDA only has antacid labels: "chew as symptoms occur";
+  calcium supplements are dietary supplements, outside the FDA drug label database).
 - Metformin: with meals.
 - Simvastatin: evening.
 - Omeprazole: before a meal.
 - Ciprofloxacin: keep apart from calcium and antacids.
-- Furosemide: morning.
+- Furosemide: ~~morning~~ — not on any furosemide label (morning dosing is pharmacist convention, not label text).
+
+**Decision (Sep 27): label-only rules.** Every rule Morpheus uses must come from a label quote.
+If a label has no timing rule, Morpheus says "The label gives no timing rule for this drug — ask your
+pharmacist" instead of filling it in. The answer key follows what the labels actually say.
+(Possible later extra, only if time allows: a small, separately marked set of pharmacist tips with
+public citations, e.g. MedlinePlus. Not planned.)
 
 Score the LLM extraction against the answer key (e.g. "23 of 25 rules correct") — show this in the demo.
 
