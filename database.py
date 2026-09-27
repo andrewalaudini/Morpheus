@@ -1,0 +1,115 @@
+import sqlite3
+import os
+
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'morpheus.db')
+
+
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def init_db():
+    db = get_db()
+    db.executescript('''
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
+        -- One daily routine per user: wake, meals, bedtime, other events (JSON list)
+        CREATE TABLE IF NOT EXISTS routines (
+            user_id INTEGER PRIMARY KEY,
+            wake_time TEXT DEFAULT '07:00',
+            breakfast_time TEXT DEFAULT '08:00',
+            lunch_time TEXT DEFAULT '12:30',
+            dinner_time TEXT DEFAULT '18:30',
+            bed_time TEXT DEFAULT '22:30',
+            events_json TEXT DEFAULT '[]',
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        );
+
+        -- The patient's prescription; it always overrides label defaults
+        CREATE TABLE IF NOT EXISTS medications (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            display_name TEXT NOT NULL,
+            rxcui TEXT,
+            ingredient TEXT,
+            dose TEXT,
+            times_per_day INTEGER DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        );
+
+        -- Rules the LLM extracted from a label, cached per drug
+        CREATE TABLE IF NOT EXISTS drug_rules (
+            ingredient TEXT PRIMARY KEY,
+            label_set_id TEXT,
+            label_effective_time TEXT,
+            rules_json TEXT NOT NULL,
+            extracted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+    ''')
+    db.commit()
+    db.close()
+
+
+# ── USER FUNCTIONS ──
+
+def create_user(username, password_hash):
+    db = get_db()
+    try:
+        db.execute('INSERT INTO users (username, password_hash) VALUES (?, ?)', (username, password_hash))
+        db.commit()
+        user = db.execute('SELECT * FROM users WHERE username = ?', (username,)).fetchone()
+        return dict(user)
+    except sqlite3.IntegrityError:
+        return None
+    finally:
+        db.close()
+
+
+def get_user_by_username(username):
+    db = get_db()
+    user = db.execute('SELECT * FROM users WHERE username = ?', (username,)).fetchone()
+    db.close()
+    return dict(user) if user else None
+
+
+def get_user_by_id(user_id):
+    db = get_db()
+    user = db.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
+    db.close()
+    return dict(user) if user else None
+
+
+# ── ROUTINE FUNCTIONS ──
+
+def get_routine(user_id):
+    db = get_db()
+    row = db.execute('SELECT * FROM routines WHERE user_id = ?', (user_id,)).fetchone()
+    db.close()
+    return dict(row) if row else None
+
+
+# ── MEDICATION FUNCTIONS ──
+
+def get_medications(user_id):
+    db = get_db()
+    rows = db.execute(
+        'SELECT * FROM medications WHERE user_id = ? ORDER BY created_at',
+        (user_id,)
+    ).fetchall()
+    db.close()
+    return [dict(r) for r in rows]
+
+
+if __name__ == '__main__':
+    init_db()
+    print('Database initialized.')

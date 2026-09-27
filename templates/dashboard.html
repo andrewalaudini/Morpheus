@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morpheus — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --border: #dde4ee;
+  --text: #1c2433;
+  --text-muted: #6b778a;
+  --accent: #2f6fd6;
+  --accent-soft: #eaf1fc;
+  --red: #d64545;
+  --red-soft: #fcefef;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 24px rgba(28,36,51,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nunito Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+h1,h2,h3,.logo { font-family: 'Nunito', sans-serif; }
+.header {
+  background: var(--surface); border-bottom: 1.5px solid var(--border);
+  padding: 0 40px; height: 64px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 10;
+}
+.logo { font-size: 1.4rem; font-weight: 800; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.capsule { display: inline-flex; width: 34px; height: 16px; border-radius: 8px; overflow: hidden; transform: rotate(-30deg); }
+.capsule i { flex: 1; }
+.capsule i:first-child { background: var(--red); }
+.capsule i:last-child { background: var(--accent); }
+.header-right { display: flex; align-items: center; gap: 16px; }
+.username { font-size: 0.88rem; color: var(--text-muted); font-weight: 600; }
+.btn-sm {
+  padding: 8px 16px; border-radius: var(--radius-sm); font-family: 'Nunito', sans-serif;
+  font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; border: none;
+}
+.btn-ghost { background: none; border: 1.5px solid var(--border); color: var(--text-muted); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.main { max-width: 1000px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; gap: 20px; }
+.card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 24px 28px; }
+.card h2 { font-size: 1.05rem; margin-bottom: 10px; }
+.muted { color: var(--text-muted); font-size: 0.92rem; }
+.next-pill { border-color: var(--accent); background: var(--accent-soft); }
+.alerts { border-color: var(--red); background: var(--red-soft); color: var(--red); display: none; }
+.med-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.med-list li { padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); }
+.safety { font-size: 0.82rem; color: var(--text-muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="/dashboard" class="logo"><span class="capsule"><i></i><i></i></span>Morpheus</a>
+  <div class="header-right">
+    <span class="username" id="username-display"></span>
+    <button class="btn-sm btn-ghost" onclick="doLogout()">Sign out</button>
+  </div>
+</div>
+<div class="main">
+  <div class="card next-pill">
+    <h2>Next pill</h2>
+    <p class="muted" id="next-pill">Your schedule will appear here once you add medications.</p>
+  </div>
+  <div class="card alerts" id="alerts"></div>
+  <div class="card">
+    <h2>Your medications</h2>
+    <div id="meds"><p class="muted">Loading...</p></div>
+  </div>
+  <div class="card">
+    <h2>Today</h2>
+    <p class="muted">Daily timeline (meals, events, pill times) coming soon.</p>
+  </div>
+  <p class="safety">Morpheus suggests; your pharmacist or doctor decides. Never stop a medication without checking with them.</p>
+</div>
+
+<script>
+function doLogout() {
+  fetch('/api/logout', { method: 'POST' })
+    .then(function() { window.location.href = '/login'; });
+}
+function escapeHtml(text) {
+  var d = document.createElement('div');
+  d.appendChild(document.createTextNode(text == null ? '' : text));
+  return d.innerHTML;
+}
+function renderDashboard(data) {
+  document.getElementById('username-display').textContent = 'Hi, ' + data.username;
+  var meds = data.medications || [];
+  var el = document.getElementById('meds');
+  if (meds.length === 0) {
+    el.innerHTML = '<p class="muted">No medications yet.</p>';
+    return;
+  }
+  el.innerHTML = '<ul class="med-list">' + meds.map(function(m) {
+    return '<li><strong>' + escapeHtml(m.display_name) + '</strong> ' +
+      '<span class="muted">' + escapeHtml(m.dose || '') + ' · ' + m.times_per_day + '× a day</span></li>';
+  }).join('') + '</ul>';
+}
+fetch('/api/dashboard')
+  .then(function(r) {
+    if (r.status === 401) { window.location.href = '/login'; return null; }
+    return r.json();
+  })
+  .then(function(data) {
+    if (!data) return;
+    if (data.error) { window.location.href = '/login'; return; }
+    renderDashboard(data);
+  })
+  .catch(function() {
+    document.getElementById('meds').innerHTML = '<p class="muted">Could not load your dashboard.</p>';
+  });
+</script>
+</body>
+</html>
