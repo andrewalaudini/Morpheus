@@ -32,6 +32,9 @@ python extractor.py           # Groq reads each label → rules with quotes → 
 - `openfda.py`: picks the best oral, single-ingredient label; FAERS counts
 - `fetch_test_labels.py`: fetches and caches the 8 test-drug labels
 - `extractor.py`: LLM turns a label into rules, checks every quote is really in the label, caches per drug
+- `scheduler.py`: builds the day's pill times from label rules + routine; bends the least important rule if needed and says so
+- `drug_classes.py`: what a product is (calcium carbonate = calcium, antacid, multivalent cation) so label wording matches the patient's meds
+- `test_scheduler.py`: `python -m pytest -q` (needs `pip install pytest`)
 - `label_excerpts.py`: trims labels to the rule-bearing text (used for the answer key and the extractor)
 
 On Render, set the service's root directory to `morpheus/`.
