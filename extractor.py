@@ -142,8 +142,26 @@ def rules_path(name):
 
 
 def load_label(name):
-    with open(os.path.join(LABEL_DIR, f'{slug(name)}.json')) as f:
+    """Cached label for an ingredient; fetched from openFDA (and cached) the first time."""
+    path = os.path.join(LABEL_DIR, f'{slug(name)}.json')
+    if not os.path.exists(path):
+        import openfda
+        record = {'query': name, 'fetched_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+                  'label': openfda.fetch_label(name)}
+        os.makedirs(LABEL_DIR, exist_ok=True)
+        with open(path, 'w') as f:
+            json.dump(record, f, indent=2)
+    with open(path) as f:
         return json.load(f)['label']
+
+
+def load_cached_rules(name):
+    """Rules already extracted for this drug, or None. Never calls the network."""
+    path = rules_path(name)
+    if not os.path.exists(path):
+        return None
+    with open(path) as f:
+        return json.load(f)['rules']
 
 
 def get_rules(name, force=False):

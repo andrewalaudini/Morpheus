@@ -3,6 +3,9 @@
 "Synthroid", "levothyroxine sodium 50 mcg" and "levothyroxin" should all come back
 as the ingredient levothyroxine with its RxNorm ID (RxCUI).
 """
+import json
+import os
+
 import requests
 
 BASE = 'https://rxnav.nlm.nih.gov/REST'
@@ -58,18 +61,35 @@ def normalize(term):
     return None
 
 
+NAMES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'rxnorm_displaynames.json')
+_names = None
+
+
+def _display_names():
+    """RxNav's list of drug names meant for autocomplete, downloaded once and kept on disk."""
+    global _names
+    if _names is None:
+        if not os.path.exists(NAMES_PATH):
+            terms = _get('displaynames.json')['displayTermsList']['term']
+            os.makedirs(os.path.dirname(NAMES_PATH), exist_ok=True)
+            with open(NAMES_PATH, 'w') as f:
+                json.dump(terms, f)
+        with open(NAMES_PATH) as f:
+            _names = json.load(f)
+    return _names
+
+
 def suggest(prefix, limit=8):
-    """Autocomplete: drug names that start like what the user is typing."""
-    prefix = (prefix or '').strip()
-    if len(prefix) < 3:
+    """Autocomplete: drug names where a word starts with what the user is typing."""
+    prefix = (prefix or '').strip().lower()
+    if len(prefix) < 2:
         return []
-    names = []
-    for cand in _candidates(prefix, max_entries=limit * 2):
-        name = cand.get('name')
-        if not name:
-            name = _properties(cand['rxcui']).get('name')
-        if name and name.lower() not in (n.lower() for n in names):
-            names.append(name)
-        if len(names) >= limit:
-            break
-    return names
+    starts, inside = [], []
+    for name in _display_names():
+        low = name.lower()
+        if low.startswith(prefix):
+            starts.append(name)
+        elif f' {prefix}' in low:
+            inside.append(name)
+    ranked = sorted(starts, key=len) + sorted(inside, key=len)
+    return ranked[:limit]

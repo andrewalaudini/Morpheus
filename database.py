@@ -89,7 +89,44 @@ def get_routine(user_id):
     return dict(row) if row else None
 
 
+def save_routine(user_id, wake_time, breakfast_time, lunch_time, dinner_time, bed_time):
+    db = get_db()
+    db.execute('''
+        INSERT INTO routines (user_id, wake_time, breakfast_time, lunch_time, dinner_time, bed_time, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        ON CONFLICT(user_id) DO UPDATE SET
+            wake_time = excluded.wake_time,
+            breakfast_time = excluded.breakfast_time,
+            lunch_time = excluded.lunch_time,
+            dinner_time = excluded.dinner_time,
+            bed_time = excluded.bed_time,
+            updated_at = excluded.updated_at
+    ''', (user_id, wake_time, breakfast_time, lunch_time, dinner_time, bed_time))
+    db.commit()
+    db.close()
+
+
 # ── MEDICATION FUNCTIONS ──
+
+def add_medication(user_id, display_name, rxcui, ingredient, dose, times_per_day):
+    db = get_db()
+    cur = db.execute(
+        'INSERT INTO medications (user_id, display_name, rxcui, ingredient, dose, times_per_day) VALUES (?, ?, ?, ?, ?, ?)',
+        (user_id, display_name, rxcui, ingredient, dose, times_per_day)
+    )
+    db.commit()
+    med = db.execute('SELECT * FROM medications WHERE id = ?', (cur.lastrowid,)).fetchone()
+    db.close()
+    return dict(med)
+
+
+def delete_medication(med_id, user_id):
+    """Delete a medication. Verifies ownership."""
+    db = get_db()
+    cur = db.execute('DELETE FROM medications WHERE id = ? AND user_id = ?', (med_id, user_id))
+    db.commit()
+    db.close()
+    return cur.rowcount > 0
 
 def get_medications(user_id):
     db = get_db()
