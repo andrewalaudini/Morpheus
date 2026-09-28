@@ -144,9 +144,21 @@ def rule_summary(rules):
     return tags or ['no timing rule on label']
 
 
+def pretty_name(name):
+    """'calcium carbonate' -> 'Calcium carbonate', 'metFORMIN' -> 'Metformin', 'Synthroid' stays."""
+    name = ' '.join(name.split())
+    # RxNorm writes some names in "tall man" letters (metFORMIN) to prevent mix-ups
+    if name == name.lower() or re.search(r'[a-z][A-Z]{2,}', name):
+        return name.lower().capitalize()
+    return name
+
+
 def med_with_rules(med):
     rules = extractor.load_cached_rules(med['ingredient'] or med['display_name'])
-    return dict(med, rules_ready=rules is not None, rule_tags=rule_summary(rules))
+    ingredient = med['ingredient'] or ''
+    # Brand names get the generic name as a second line
+    generic = ingredient if ingredient and ingredient != med['display_name'].lower() else None
+    return dict(med, generic=generic, rules_ready=rules is not None, rule_tags=rule_summary(rules))
 
 
 def parse_date(value):
@@ -178,7 +190,7 @@ def api_drug_suggest():
     if not session.get('user_id'):
         return jsonify({'error': 'Not logged in'}), 401
     try:
-        return jsonify({'names': rxnorm.suggest(request.args.get('q', ''))})
+        return jsonify({'names': [pretty_name(n) for n in rxnorm.suggest(request.args.get('q', ''))]})
     except Exception:
         return jsonify({'names': []})
 
@@ -236,7 +248,7 @@ def api_medications():
     except Exception:
         warning = ("Morpheus couldn't read this drug's label, so it has no timing rules yet. "
                    "Ask your pharmacist when to take it.")
-    display = name if name.lower() == ingredient else f'{name} ({ingredient})'
+    display = pretty_name(name)
     med = add_medication(user['id'], display, norm['rxcui'], ingredient, dose, times_per_day,
                          start_date.isoformat(), end_date.isoformat() if end_date else None, weekday)
     return jsonify({'medication': med_with_rules(med), 'warning': warning})

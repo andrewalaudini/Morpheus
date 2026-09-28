@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Morpheus — Sign In</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #f4f7fb;
@@ -21,12 +21,12 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  font-family: 'Nunito Sans', sans-serif; background: var(--bg); color: var(--text);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg); color: var(--text);
   min-height: 100vh; display: flex; align-items: center; justify-content: center;
   background-image: radial-gradient(circle at 20% 20%, #fbe3e3 0%, transparent 45%),
                     radial-gradient(circle at 80% 80%, #dce8fa 0%, transparent 50%);
 }
-h1,h2,.logo { font-family: 'Nunito', sans-serif; }
+h1,h2,.logo { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 .card {
   background: var(--surface); border-radius: 24px; padding: 48px;
   width: 100%; max-width: 440px; box-shadow: var(--shadow-lg); border: 1.5px solid var(--border);
@@ -40,7 +40,7 @@ h1,h2,.logo { font-family: 'Nunito', sans-serif; }
 .tabs { display: flex; gap: 0; margin-bottom: 28px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
 .tab {
   flex: 1; padding: 12px; text-align: center; cursor: pointer;
-  font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 700; font-size: 0.9rem;
   background: var(--bg); color: var(--text-muted); border: none; transition: all 0.2s;
 }
 .tab.active { background: var(--accent); color: white; }
@@ -48,13 +48,13 @@ h1,h2,.logo { font-family: 'Nunito', sans-serif; }
 .input-group label { display: block; font-weight: 700; font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
 .input-group input {
   width: 100%; padding: 14px 16px; border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm); font-family: 'Nunito Sans', sans-serif;
+  border-radius: var(--radius-sm); font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 1rem; background: var(--bg); color: var(--text); outline: none; transition: border-color 0.2s;
 }
 .input-group input:focus { border-color: var(--accent); }
 .btn {
   width: 100%; padding: 16px; background: var(--accent); color: white; border: none;
-  border-radius: var(--radius-sm); font-family: 'Nunito', sans-serif; font-size: 1.05rem;
+  border-radius: var(--radius-sm); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 1.05rem;
   font-weight: 800; cursor: pointer; transition: all 0.2s; margin-top: 8px;
 }
 .btn:hover { background: #2459b0; transform: translateY(-1px); }

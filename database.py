@@ -55,6 +55,15 @@ def init_db():
     for column in ('start_date TEXT', 'end_date TEXT', 'weekday INTEGER'):
         if column.split()[0] not in existing:
             db.execute(f'ALTER TABLE medications ADD COLUMN {column}')
+    # Older rows stored "Synthroid (levothyroxine)"; the generic name is now shown separately
+    db.execute("""
+        UPDATE medications SET display_name = substr(display_name, 1, length(display_name) - length(ingredient) - 3)
+        WHERE ingredient IS NOT NULL AND display_name LIKE '% (' || ingredient || ')'
+    """)
+    db.execute("""
+        UPDATE medications SET display_name = upper(substr(display_name, 1, 1)) || substr(display_name, 2)
+        WHERE display_name = lower(display_name)
+    """)
     db.commit()
     db.close()
 
