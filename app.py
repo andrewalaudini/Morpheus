@@ -1,11 +1,13 @@
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for
 import os
 import re
+from datetime import date, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import (init_db, create_user, get_user_by_username, get_user_by_id,
                       get_routine, save_routine, get_medications, add_medication, delete_medication)
 import rxnorm
 import extractor
+from scheduler import build_schedule
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'morpheus_dev_secret_change_in_production')
@@ -32,9 +34,6 @@ def require_login():
 def index():
     if not session.get('user_id'):
         return redirect(url_for('login'))
-    # New users set up their day first
-    if not get_routine(session['user_id']):
-        return redirect(url_for('setup'))
     return redirect(url_for('dashboard'))
 
 
@@ -49,14 +48,17 @@ def login():
 def dashboard():
     if not session.get('user_id'):
         return redirect(url_for('login'))
+    # New users enter their meal and bed times first
+    if not get_routine(session['user_id']):
+        return redirect(url_for('settings'))
     return render_template('dashboard.html')
 
 
-@app.route('/setup')
-def setup():
+@app.route('/settings')
+def settings():
     if not session.get('user_id'):
         return redirect(url_for('login'))
-    return render_template('setup.html')
+    return render_template('settings.html', first_time=not get_routine(session['user_id']))
 
 
 @app.route('/api/signup', methods=['POST'])
@@ -147,6 +149,13 @@ def med_with_rules(med):
     return dict(med, rules_ready=rules is not None, rule_tags=rule_summary(rules))
 
 
+def parse_date(value):
+    try:
+        return date.fromisoformat(value) if value else None
+    except (TypeError, ValueError):
+        return None
+
+
 @app.route('/api/routine', methods=['GET', 'POST'])
 def api_routine():
     user = get_current_user()
@@ -185,14 +194,30 @@ def api_medications():
     data = request.json or {}
     name = data.get('name', '').strip()
     dose = data.get('dose', '').strip()
-    try:
-        times_per_day = int(data.get('times_per_day', 1))
-    except (TypeError, ValueError):
-        times_per_day = 0
+    start_date = parse_date(data.get('start_date')) or date.today()
+    end_date = parse_date(data.get('end_date'))
+    weekday = None
+    if data.get('frequency') == 'weekly':
+        times_per_day = 1
+        try:
+            weekday = int(data.get('weekday'))
+        except (TypeError, ValueError):
+            weekday = -1
+        if not 0 <= weekday <= 6:
+            return jsonify({'error': 'Pick which day of the week.'}), 400
+    else:
+        try:
+            times_per_day = int(data.get('times_per_day', 1))
+        except (TypeError, ValueError):
+            times_per_day = 0
     if not name:
         return jsonify({'error': 'Type a medication name.'}), 400
     if not 1 <= times_per_day <= 6:
         return jsonify({'error': 'Times per day should be between 1 and 6.'}), 400
+    if data.get('end_date') and not end_date:
+        return jsonify({'error': "That end date doesn't look right."}), 400
+    if end_date and end_date < start_date:
+        return jsonify({'error': 'The end date is before today.'}), 400
 
     try:
         norm = rxnorm.normalize(name)
@@ -212,7 +237,8 @@ def api_medications():
         warning = ("Morpheus couldn't read this drug's label, so it has no timing rules yet. "
                    "Ask your pharmacist when to take it.")
     display = name if name.lower() == ingredient else f'{name} ({ingredient})'
-    med = add_medication(user['id'], display, norm['rxcui'], ingredient, dose, times_per_day)
+    med = add_medication(user['id'], display, norm['rxcui'], ingredient, dose, times_per_day,
+                         start_date.isoformat(), end_date.isoformat() if end_date else None, weekday)
     return jsonify({'medication': med_with_rules(med), 'warning': warning})
 
 
@@ -224,6 +250,70 @@ def api_delete_medication(med_id):
     if not delete_medication(med_id, user['id']):
         return jsonify({'error': 'Medication not found'}), 404
     return jsonify({'success': True})
+
+
+# ── SCHEDULE ──
+
+WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+
+def taking_on(med, day):
+    """Is this medication taken on this date? (course dates and once-a-week day)"""
+    start = parse_date(med.get('start_date'))
+    end = parse_date(med.get('end_date'))
+    if start and day < start:
+        return False
+    if end and day > end:
+        return False
+    return med.get('weekday') is None or med['weekday'] == day.weekday()
+
+
+@app.route('/api/schedule')
+def api_schedule():
+    """The plan for `days` days from `start` (the patient's local date)."""
+    user = get_current_user()
+    if not user:
+        return jsonify({'error': 'Not logged in'}), 401
+    routine = get_routine(user['id'])
+    if not routine:
+        return jsonify({'error': 'Set your routine first', 'redirect': '/settings'}), 400
+    start = parse_date(request.args.get('start')) or date.today()
+    try:
+        days = min(max(int(request.args.get('days', 1)), 1), 14)
+    except ValueError:
+        days = 1
+    meds = get_medications(user['id'])
+
+    plans = {}  # the same set of medications gives the same plan
+    out = []
+    for i in range(days):
+        day = start + timedelta(days=i)
+        todays = [m for m in meds if taking_on(m, day)]
+        key = tuple(m['id'] for m in todays)
+        if key not in plans:
+            plans[key] = build_schedule(routine, [
+                {'name': m['display_name'], 'ingredient': m['ingredient'], 'times_per_day': m['times_per_day']}
+                for m in todays
+            ]) if todays else {'ok': True, 'doses': [], 'bent_rules': [], 'pill_times': 0}
+        plan = plans[key]
+        ids = {m['display_name']: m['id'] for m in todays}
+        out.append({
+            'date': day.isoformat(),
+            'weekday': WEEKDAYS[day.weekday()],
+            'ok': plan['ok'],
+            'error': plan.get('error'),
+            'doses': [dict(d, med_id=ids.get(d['med'])) for d in plan['doses']],
+            'bent_rules': plan['bent_rules'],
+            'pill_times': plan.get('pill_times', 0),
+        })
+    return jsonify({
+        'days': out,
+        'events': [{'name': 'Wake', 'time': routine['wake_time']},
+                   {'name': 'Breakfast', 'time': routine['breakfast_time']},
+                   {'name': 'Lunch', 'time': routine['lunch_time']},
+                   {'name': 'Dinner', 'time': routine['dinner_time']},
+                   {'name': 'Bedtime', 'time': routine['bed_time']}],
+    })
 
 
 if __name__ == '__main__':

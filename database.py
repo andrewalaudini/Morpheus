@@ -43,10 +43,18 @@ def init_db():
             ingredient TEXT,
             dose TEXT,
             times_per_day INTEGER DEFAULT 1,
+            start_date TEXT,              -- YYYY-MM-DD, the patient's local date
+            end_date TEXT,                -- last day of the course; NULL = ongoing
+            weekday INTEGER,              -- 0 = Monday ... 6 = Sunday for once-a-week; NULL = daily
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (user_id) REFERENCES users(id)
         );
     ''')
+    # Databases created before these columns existed
+    existing = {row['name'] for row in db.execute('PRAGMA table_info(medications)')}
+    for column in ('start_date TEXT', 'end_date TEXT', 'weekday INTEGER'):
+        if column.split()[0] not in existing:
+            db.execute(f'ALTER TABLE medications ADD COLUMN {column}')
     db.commit()
     db.close()
 
@@ -108,11 +116,13 @@ def save_routine(user_id, wake_time, breakfast_time, lunch_time, dinner_time, be
 
 # ── MEDICATION FUNCTIONS ──
 
-def add_medication(user_id, display_name, rxcui, ingredient, dose, times_per_day):
+def add_medication(user_id, display_name, rxcui, ingredient, dose, times_per_day,
+                   start_date=None, end_date=None, weekday=None):
     db = get_db()
     cur = db.execute(
-        'INSERT INTO medications (user_id, display_name, rxcui, ingredient, dose, times_per_day) VALUES (?, ?, ?, ?, ?, ?)',
-        (user_id, display_name, rxcui, ingredient, dose, times_per_day)
+        'INSERT INTO medications (user_id, display_name, rxcui, ingredient, dose, times_per_day, '
+        'start_date, end_date, weekday) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        (user_id, display_name, rxcui, ingredient, dose, times_per_day, start_date, end_date, weekday)
     )
     db.commit()
     med = db.execute('SELECT * FROM medications WHERE id = ?', (cur.lastrowid,)).fetchone()

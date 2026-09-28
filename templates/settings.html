@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morpheus — Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --border: #dde4ee;
+  --text: #1c2433;
+  --text-muted: #6b778a;
+  --accent: #2f6fd6;
+  --accent-soft: #eaf1fc;
+  --red: #d64545;
+  --red-soft: #fcefef;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nunito Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+h1,h2,h3,.logo { font-family: 'Nunito', sans-serif; }
+.header {
+  background: var(--surface); border-bottom: 1.5px solid var(--border);
+  padding: 0 40px; height: 64px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 10;
+}
+.logo { font-size: 1.4rem; font-weight: 800; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.capsule { display: inline-flex; width: 34px; height: 16px; border-radius: 8px; overflow: hidden; transform: rotate(-30deg); }
+.capsule i { flex: 1; }
+.capsule i:first-child { background: var(--red); }
+.capsule i:last-child { background: var(--accent); }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.btn-sm {
+  padding: 8px 16px; border-radius: var(--radius-sm); font-family: 'Nunito', sans-serif;
+  font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; border: none;
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: #2459b0; }
+.btn-ghost { background: none; border: 1.5px solid var(--border); color: var(--text-muted); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.main { max-width: 760px; margin: 0 auto; padding: 40px 24px 60px; display: flex; flex-direction: column; gap: 20px; }
+.page-header h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; }
+.page-header p { color: var(--text-muted); font-size: 0.95rem; }
+.card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 24px 28px; }
+.card h2 { font-size: 1.1rem; margin-bottom: 4px; }
+.card .hint { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 18px; }
+.times { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+label.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 700; font-size: 0.78rem;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+input {
+  width: 100%; min-width: 0; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-family: 'Nunito Sans', sans-serif; font-size: 0.98rem; background: var(--bg); color: var(--text); outline: none;
+}
+input:focus { border-color: var(--accent); }
+.row-end { display: flex; align-items: center; gap: 12px; justify-content: flex-end; }
+.status { font-size: 0.88rem; color: var(--accent); }
+.msg { border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.88rem; margin-bottom: 14px; display: none;
+  background: var(--red-soft); color: var(--red); border: 1.5px solid var(--red); }
+.msg.visible { display: block; }
+.safety { font-size: 0.82rem; color: var(--text-muted); text-align: center; }
+@media (max-width: 640px) {
+  .header { padding: 0 16px; }
+  .main { padding: 24px 16px 48px; }
+  .card { padding: 20px 16px; }
+  .times { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="/dashboard" class="logo"><span class="capsule"><i></i><i></i></span>Morpheus</a>
+  <div class="header-right">
+    {% if not first_time %}<button class="btn-sm btn-ghost" onclick="window.location.href='/dashboard'">← Dashboard</button>{% endif %}
+    <button class="btn-sm btn-ghost" onclick="doLogout()">Sign out</button>
+  </div>
+</div>
+<div class="main">
+  <div class="page-header">
+    {% if first_time %}
+    <h1>Welcome to Morpheus</h1>
+    <p>First, tell us when you usually wake, eat and go to bed. Many drug labels tie pills to meals, so this is how Morpheus works out your schedule. You can change it any time in Settings.</p>
+    {% else %}
+    <h1>Settings</h1>
+    <p>Change your daily routine. Your schedule updates to match.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Your daily routine</h2>
+    <p class="hint">Rough times are fine.</p>
+    <div id="routine-msg" class="msg"></div>
+    <div class="times">
+      <label class="field">Wake up <input type="time" id="wake_time"></label>
+      <label class="field">Breakfast <input type="time" id="breakfast_time"></label>
+      <label class="field">Lunch <input type="time" id="lunch_time"></label>
+      <label class="field">Dinner <input type="time" id="dinner_time"></label>
+      <label class="field">Bedtime <input type="time" id="bed_time"></label>
+    </div>
+    <div class="row-end">
+      <span class="status" id="routine-status"></span>
+      <button class="btn-sm btn-primary" id="save-routine" onclick="saveRoutine()" style="padding:10px 20px">
+        {% if first_time %}Save and continue →{% else %}Save{% endif %}
+      </button>
+    </div>
+  </div>
+  <p class="safety">Morpheus suggests; your pharmacist or doctor decides. Never stop a medication without checking with them.</p>
+</div>
+
+<script>
+var FIELDS = ['wake_time', 'breakfast_time', 'lunch_time', 'dinner_time', 'bed_time'];
+var FIRST_TIME = {{ 'true' if first_time else 'false' }};
+
+function doLogout() {
+  fetch('/api/logout', { method: 'POST' }).then(function() { window.location.href = '/login'; });
+}
+function api(url, options) {
+  return fetch(url, options).then(function(r) {
+    if (r.status === 401) { window.location.href = '/login'; throw new Error('Not logged in'); }
+    return r.json().then(function(data) { return { ok: r.ok, data: data }; });
+  });
+}
+function loadRoutine() {
+  api('/api/routine').then(function(res) {
+    FIELDS.forEach(function(f) { document.getElementById(f).value = res.data[f] || ''; });
+  });
+}
+function saveRoutine() {
+  var body = {};
+  FIELDS.forEach(function(f) { body[f] = document.getElementById(f).value; });
+  var msg = document.getElementById('routine-msg');
+  msg.className = 'msg';
+  api('/api/routine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function(res) {
+      if (!res.ok) { msg.textContent = res.data.error; msg.className = 'msg visible'; return; }
+      if (FIRST_TIME) { window.location.href = '/dashboard'; return; }
+      var status = document.getElementById('routine-status');
+      status.textContent = 'Saved ✓';
+      setTimeout(function() { status.textContent = ''; }, 2500);
+    });
+}
+loadRoutine();
+</script>
+</body>
+</html>
