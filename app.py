@@ -13,6 +13,9 @@ app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'morpheus_dev_secret_change_in_production')
 
 init_db()
+if os.environ.get('DEMO_PASSWORD'):
+    from demo import seed_demo
+    seed_demo(os.environ.get('DEMO_USERNAME', 'maria'), os.environ['DEMO_PASSWORD'])
 
 
 def get_current_user():

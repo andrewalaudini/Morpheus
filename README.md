@@ -34,7 +34,18 @@ python extractor.py           # Groq reads each label → rules with quotes → 
 - `extractor.py`: LLM turns a label into rules, checks every quote is really in the label, caches per drug
 - `scheduler.py`: builds the day's pill times from label rules + routine; bends the least important rule if needed and says so
 - `drug_classes.py`: what a product is (calcium carbonate = calcium, antacid, multivalent cation) so label wording matches the patient's meds
+- `demo.py`: the demo patient (six medications) recreated on startup when `DEMO_PASSWORD` is set
 - `test_scheduler.py`: `python -m pytest -q` (needs `pip install pytest`)
 - `label_excerpts.py`: trims labels to the rule-bearing text (used for the answer key and the extractor)
 
-On Render, set the service's root directory to `morpheus/`.
+## Deploy on Render
+
+`render.yaml` (repo root) describes the service. In Render: **New → Blueprint**, pick this repo,
+then fill in the two secrets it asks for:
+
+- `GROQ_API_KEY`: your Groq key (needed only to read labels of drugs not already in `data/`)
+- `DEMO_PASSWORD`: password for the demo account `maria`, created on every start
+
+The free plan resets the SQLite file whenever the app restarts (and it sleeps after 15 min
+idle), so accounts made on the live site don't last; the demo account is rebuilt each start.
+The first visit after sleeping takes ~30-50 s, so open the link before a demo.
