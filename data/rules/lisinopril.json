@@ -1,0 +1,37 @@
+{
+  "drug": "lisinopril",
+  "label_set_id": "34bb4602-ccff-4939-91b9-26a63bfd40f7",
+  "label_effective_time": "20260804",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-09-28T09:11:54+00:00",
+  "rules": {
+    "frequency": {
+      "times_per_day": 1,
+      "min_hours_between_doses": null,
+      "quote": "Initial adult dose is 10 mg once daily."
+    },
+    "food": {
+      "requirement": "any",
+      "minutes_before_food": null,
+      "hours_after_food": null,
+      "quote": "Food does not alter the bioavailability of lisinopril tablets."
+    },
+    "specific_foods": [],
+    "time_of_day": {
+      "when": null,
+      "quote": null
+    },
+    "separations": [],
+    "other_instructions": [],
+    "missed_dose": {
+      "policy": null,
+      "quote": null
+    },
+    "side_effects": {
+      "common": [],
+      "serious": [],
+      "timing_or_food_linked": []
+    }
+  },
+  "unverified_quotes": []
+}
