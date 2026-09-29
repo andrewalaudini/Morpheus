@@ -47,7 +47,8 @@
 .add-panel { display: none; background: var(--bg); border-radius: var(--radius-sm); padding: 18px; margin-bottom: 16px; }
 .add-panel.open { display: block; }
 .add-panel input, .add-panel select { background: var(--surface); }
-.add-grid { display: grid; grid-template-columns: 2fr 1fr 1.2fr 1fr 1.2fr; gap: 12px; align-items: end; }
+/* Date and time boxes need ~170px in desktop Chrome, whichever column they land in */
+.add-grid { display: grid; grid-template-columns: minmax(180px, 2fr) repeat(4, minmax(170px, 1fr)); gap: 12px; align-items: end; }
 .add-actions { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 14px; }
 .suggest-wrap { position: relative; }
 .suggestions {
@@ -131,6 +132,7 @@
   .next-icon { width: 44px; height: 44px; border-radius: 12px; }
   .next-icon .icon { width: 22px; height: 22px; }
   .next-time { font-size: 1.4rem; }
+  .add-grid { grid-template-columns: 1fr; }
   .t-row { grid-template-columns: 72px 26px 1fr; column-gap: 8px; }
   .t-time { font-size: 0.85rem; }
   .week { grid-template-columns: 1fr 1fr; }
