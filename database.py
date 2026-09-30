@@ -49,6 +49,21 @@ def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (user_id) REFERENCES users(id)
         );
+
+        -- What actually happened to each planned dose (the patient's local date)
+        CREATE TABLE IF NOT EXISTS dose_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            med_id INTEGER NOT NULL,
+            day TEXT NOT NULL,             -- YYYY-MM-DD
+            dose_index INTEGER NOT NULL,   -- 0 = first dose of the day
+            status TEXT NOT NULL,          -- 'taken', 'late' or 'skipped'
+            taken_time TEXT,               -- HH:MM, for taken and late
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            FOREIGN KEY (med_id) REFERENCES medications(id),
+            UNIQUE(user_id, med_id, day, dose_index)
+        );
     ''')
     # Databases created before these columns existed
     existing = {row['name'] for row in db.execute('PRAGMA table_info(medications)')}
@@ -140,12 +155,42 @@ def add_medication(user_id, display_name, rxcui, ingredient, dose, times_per_day
 
 
 def delete_medication(med_id, user_id):
-    """Delete a medication. Verifies ownership."""
+    """Delete a medication and its dose history. Verifies ownership."""
     db = get_db()
+    db.execute('DELETE FROM dose_logs WHERE med_id = ? AND user_id = ?', (med_id, user_id))
     cur = db.execute('DELETE FROM medications WHERE id = ? AND user_id = ?', (med_id, user_id))
     db.commit()
     db.close()
     return cur.rowcount > 0
+
+
+# ── DOSE LOG FUNCTIONS ──
+
+def log_dose(user_id, med_id, day, dose_index, status, taken_time=None):
+    db = get_db()
+    db.execute('''
+        INSERT INTO dose_logs (user_id, med_id, day, dose_index, status, taken_time)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(user_id, med_id, day, dose_index) DO UPDATE SET
+            status = excluded.status, taken_time = excluded.taken_time, created_at = CURRENT_TIMESTAMP
+    ''', (user_id, med_id, day, dose_index, status, taken_time))
+    db.commit()
+    db.close()
+
+
+def undo_dose(user_id, med_id, day, dose_index):
+    db = get_db()
+    db.execute('DELETE FROM dose_logs WHERE user_id = ? AND med_id = ? AND day = ? AND dose_index = ?',
+               (user_id, med_id, day, dose_index))
+    db.commit()
+    db.close()
+
+
+def get_dose_logs(user_id, day):
+    db = get_db()
+    rows = db.execute('SELECT * FROM dose_logs WHERE user_id = ? AND day = ?', (user_id, day)).fetchall()
+    db.close()
+    return [dict(r) for r in rows]
 
 def get_medications(user_id):
     db = get_db()

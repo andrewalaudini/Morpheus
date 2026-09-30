@@ -4,7 +4,8 @@ import re
 from datetime import date, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import (init_db, create_user, get_user_by_username, get_user_by_id,
-                      get_routine, save_routine, get_medications, add_medication, delete_medication)
+                      get_routine, save_routine, get_medications, add_medication, delete_medication,
+                      log_dose, undo_dose, get_dose_logs)
 import rxnorm
 import extractor
 from scheduler import build_schedule
@@ -161,7 +162,9 @@ def med_with_rules(med):
     ingredient = med['ingredient'] or ''
     # Brand names get the generic name as a second line
     generic = ingredient if ingredient and ingredient != med['display_name'].lower() else None
-    return dict(med, generic=generic, rules_ready=rules is not None, rule_tags=rule_summary(rules))
+    missed = (rules or {}).get('missed_dose') or {}
+    return dict(med, generic=generic, rules_ready=rules is not None, rule_tags=rule_summary(rules),
+                missed_policy=missed.get('policy'), missed_quote=missed.get('quote'))
 
 
 def parse_date(value):
@@ -283,6 +286,78 @@ def taking_on(med, day):
     return med.get('weekday') is None or med['weekday'] == day.weekday()
 
 
+EMPTY_PLAN = {'ok': True, 'doses': [], 'bent_rules': [], 'pill_times': 0}
+DOSE_STATUSES = ('taken', 'late', 'skipped')
+
+
+def schedule_input(meds):
+    return [{'name': m['display_name'], 'ingredient': m['ingredient'], 'times_per_day': m['times_per_day']}
+            for m in meds]
+
+
+def apply_dose_logs(routine, meds, plan, logs):
+    """Mark logged doses on today's plan. A late dose re-plans the rest of the day around
+    the time it was actually taken. Returns (plan, replanned summary or None)."""
+    if not plan['ok']:
+        return plan, None
+    names ={m['id']: m['display_name'] for m in meds}
+    log_for = {(names[l['med_id']], l['dose_index']): l for l in logs if l['med_id'] in names}
+    base_time = {(d['med'], d['dose'] - 1): d['time'] for d in plan['doses']}
+
+    replanned = None
+    late = [l for l in log_for.values() if l['status'] == 'late' and l['taken_time']]
+    if late:
+        # Doses already dealt with stay put (a late one at the time it was really taken);
+        # every other dose is re-planned for after the latest late dose
+        locked = {k: l['taken_time'] if l['status'] == 'late' else base_time[k]
+                  for k, l in log_for.items() if k in base_time}
+        trigger = max(late, key=lambda l: l['taken_time'])
+        new_plan = build_schedule(routine, schedule_input(meds), locked=locked, earliest=trigger['taken_time'])
+        if new_plan['ok']:
+            moved = [{'med': d['med'], 'from': base_time[k], 'to': d['time']}
+                     for d in new_plan['doses']
+                     for k in [(d['med'], d['dose'] - 1)]
+                     if k in base_time and k not in log_for and base_time[k] != d['time']]
+            replanned = {'med': names[trigger['med_id']], 'taken_time': trigger['taken_time'], 'moved': moved}
+            plan = new_plan
+
+    doses = []
+    for d in plan['doses']:
+        entry = log_for.get((d['med'], d['dose'] - 1))
+        if entry and entry['status'] == 'skipped':
+            # Held in place only so the re-plan works around it; it wasn't taken
+            d = dict(d, reasons=[r for r in d['reasons'] if not r['text'].startswith('Taken at')])
+        doses.append(dict(d, log={'status': entry['status'], 'taken_time': entry['taken_time']} if entry else None))
+    return dict(plan, doses=doses), replanned
+
+
+@app.route('/api/doses', methods=['POST', 'DELETE'])
+def api_doses():
+    """Record (POST) or undo (DELETE) what happened to one planned dose."""
+    user = get_current_user()
+    if not user:
+        return jsonify({'error': 'Not logged in'}), 401
+    data = request.json or {}
+    day = parse_date(data.get('date'))
+    try:
+        med_id, dose_index = int(data.get('med_id')), int(data.get('dose')) - 1
+    except (TypeError, ValueError):
+        return jsonify({'error': 'Which dose?'}), 400
+    if not day or dose_index < 0 or med_id not in {m['id'] for m in get_medications(user['id'])}:
+        return jsonify({'error': 'Dose not found'}), 404
+    if request.method == 'DELETE':
+        undo_dose(user['id'], med_id, day.isoformat(), dose_index)
+        return jsonify({'success': True})
+    status = data.get('status')
+    taken_time = (data.get('taken_time') or '').strip() or None
+    if status not in DOSE_STATUSES:
+        return jsonify({'error': 'Unknown status'}), 400
+    if status in ('taken', 'late') and not (taken_time and re.fullmatch(r'([01]\d|2[0-3]):[0-5]\d', taken_time)):
+        return jsonify({'error': 'What time did you take it?'}), 400
+    log_dose(user['id'], med_id, day.isoformat(), dose_index, status, taken_time if status != 'skipped' else None)
+    return jsonify({'success': True})
+
+
 @app.route('/api/schedule')
 def api_schedule():
     """The plan for `days` days from `start` (the patient's local date)."""
@@ -306,20 +381,22 @@ def api_schedule():
         todays = [m for m in meds if taking_on(m, day)]
         key = tuple(m['id'] for m in todays)
         if key not in plans:
-            plans[key] = build_schedule(routine, [
-                {'name': m['display_name'], 'ingredient': m['ingredient'], 'times_per_day': m['times_per_day']}
-                for m in todays
-            ]) if todays else {'ok': True, 'doses': [], 'bent_rules': [], 'pill_times': 0}
+            plans[key] = build_schedule(routine, schedule_input(todays)) if todays else EMPTY_PLAN
         plan = plans[key]
+        replanned = None
+        if i == 0 and todays:
+            # Today follows what actually happened: taken, late and skipped doses
+            plan, replanned = apply_dose_logs(routine, todays, plan, get_dose_logs(user['id'], day.isoformat()))
         ids = {m['display_name']: m['id'] for m in todays}
         out.append({
             'date': day.isoformat(),
             'weekday': WEEKDAYS[day.weekday()],
             'ok': plan['ok'],
             'error': plan.get('error'),
-            'doses': [dict(d, med_id=ids.get(d['med'])) for d in plan['doses']],
+            'doses': [dict(d, med_id=d.get('med_id') or ids.get(d['med'])) for d in plan['doses']],
             'bent_rules': plan['bent_rules'],
             'pill_times': plan.get('pill_times', 0),
+            'replanned': replanned,
         })
     return jsonify({
         'days': out,

@@ -100,6 +100,36 @@
 .why-btn.open .icon { transform: rotate(180deg); }
 .why { display: none; margin-top: 8px; padding: 10px 12px; background: var(--bg); border-radius: 10px; }
 .why.open { display: block; }
+.dose-item.logged .dose-summary { display: none; }
+.dose-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.act { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 9px; font-weight: 700;
+  font-size: 0.82rem; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); }
+.act:hover { border-color: var(--accent); color: var(--accent); }
+.act.taken { background: var(--accent); border-color: var(--accent); color: white; }
+.act.taken:hover { background: var(--accent-dark); color: white; }
+.act.missed:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+.dose-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
+.dose-status.skipped { color: var(--text-muted); }
+.undo-btn { display: inline-flex; align-items: center; gap: 3px; background: none; border: none; color: var(--text-muted);
+  font-weight: 600; font-size: 0.8rem; cursor: pointer; margin-left: 6px; }
+.undo-btn:hover { color: var(--accent); }
+.replan { display: flex; gap: 12px; background: var(--accent-soft); border: 1px solid #cddcfa; border-radius: var(--radius-sm);
+  padding: 12px 14px; margin-bottom: 16px; font-size: 0.9rem; }
+.replan > .icon { color: var(--accent); margin-top: 2px; }
+.replan ul { margin: 4px 0 0 18px; }
+.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(22,32,47,0.4); z-index: 50;
+  align-items: center; justify-content: center; padding: 16px; }
+.modal-backdrop.open { display: flex; }
+.modal { background: var(--surface); border-radius: var(--radius); padding: 24px; width: 100%; max-width: 480px;
+  box-shadow: 0 20px 60px rgba(22,32,47,0.25); display: flex; flex-direction: column; gap: 12px; }
+.modal h2 { font-size: 1.2rem; font-weight: 800; }
+.modal .muted { font-size: 0.92rem; }
+.modal input { max-width: 200px; }
+.label-box { background: var(--bg); border-radius: 10px; padding: 12px 14px; font-size: 0.92rem; }
+.label-box.none { color: var(--text-muted); }
+.label-head { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
+.never-double { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: var(--red); }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
 .reason { font-size: 0.88rem; padding: 3px 0; }
 .reason.warn { color: var(--red); font-weight: 600; }
 .source-btn { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; color: var(--accent);
@@ -222,6 +252,11 @@
   <p class="safety">Morpheus suggests; your pharmacist or doctor decides. Never stop a medication without checking with them.</p>
 </div>
 
+<!-- Took it late / missed -->
+<div class="modal-backdrop" id="dose-modal" onclick="if (event.target === this) closeDoseModal()">
+  <div class="modal" id="dose-modal-body"></div>
+</div>
+
 <script>
 // Icons: Lucide (ISC license), inlined so the page needs no extra requests
 var ICONS = {
@@ -238,7 +273,10 @@ var ICONS = {
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
   calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
-  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  undo: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
 };
 function icon(name, cls) {
   return '<svg class="icon' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
@@ -407,11 +445,100 @@ function doseHtml(d, key) {
       'See the source</button><div class="quote" id="q-' + key + '-' + k + '">“' + escapeHtml(r.quote) + '”</div>' : '';
     return '<div class="reason' + (r.text.indexOf('⚠') === 0 ? ' warn' : '') + '">' + escapeHtml(r.text) + src + '</div>';
   }).join('');
-  return '<div class="dose-item"><div class="dose-head"><span class="dose-name">' + escapeHtml(d.med) + '</span>' +
+  return '<div class="dose-item' + (d.log ? ' logged' : '') + '"><div class="dose-head"><span class="dose-name">' + escapeHtml(d.med) + '</span>' +
     (d.of > 1 ? '<span class="dose-count">' + d.dose + ' of ' + d.of + '</span>' : '') + '</div>' +
     '<div class="dose-summary' + (warn ? ' warn' : '') + '">' + escapeHtml(summary) +
     (hasMore ? '<button class="why-btn" onclick="toggle(\'w-' + key + '\', this)">Why?' + icon('chevron') + '</button>' : '') +
-    '</div>' + (hasMore ? '<div class="why" id="w-' + key + '">' + details + '</div>' : '') + '</div>';
+    '</div>' + (hasMore ? '<div class="why" id="w-' + key + '">' + details + '</div>' : '') + doseActions(d) + '</div>';
+}
+
+// ── taken / late / missed ──
+
+// Buttons show from an hour before a dose is due; anything earlier can still be marked
+var MARK_AHEAD_MIN = 60;
+
+function doseActions(d) {
+  var args = d.med_id + ', ' + d.dose;
+  if (d.log) {
+    var text = d.log.status === 'taken' ? 'Taken at ' + prettyTime(d.log.taken_time)
+             : d.log.status === 'late' ? 'Taken late at ' + prettyTime(d.log.taken_time)
+             : 'Skipped';
+    return '<div class="dose-status ' + d.log.status + '">' + icon(d.log.status === 'skipped' ? 'x' : 'check', 'icon-sm') +
+      escapeHtml(text) + '<button class="undo-btn" onclick="undoDose(' + args + ')">' + icon('undo', 'icon-sm') + 'Undo</button></div>';
+  }
+  if (toMin(d.time) > nowMinutes() + MARK_AHEAD_MIN) return '';
+  return '<div class="dose-actions">' +
+    '<button class="act taken" onclick="markTaken(' + args + ')">' + icon('check', 'icon-sm') + 'Taken</button>' +
+    '<button class="act" onclick="openDoseModal(\'late\', ' + args + ')">' + icon('clock', 'icon-sm') + 'Took it late</button>' +
+    '<button class="act missed" onclick="openDoseModal(\'missed\', ' + args + ')">' + icon('x', 'icon-sm') + 'Missed</button></div>';
+}
+function findDose(medId, dose) {
+  return state.days[0].doses.find(function(d) { return d.med_id === medId && d.dose === dose; });
+}
+function nowHHMM() {
+  var n = new Date();
+  return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+}
+function saveDose(medId, dose, status, takenTime) {
+  return api('/api/doses', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ date: state.days[0].date, med_id: medId, dose: dose, status: status, taken_time: takenTime || null })
+  }).then(function(res) {
+    if (!res.ok) { alert(res.data.error || 'Could not save that.'); return; }
+    closeDoseModal();
+    return loadAll();
+  });
+}
+function markTaken(medId, dose) { saveDose(medId, dose, 'taken', findDose(medId, dose).time); }
+function undoDose(medId, dose) {
+  api('/api/doses', {
+    method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ date: state.days[0].date, med_id: medId, dose: dose })
+  }).then(loadAll);
+}
+function openDoseModal(kind, medId, dose) {
+  var d = findDose(medId, dose);
+  var med = state.meds.find(function(m) { return m.id === medId; }) || {};
+  var html;
+  if (kind === 'late') {
+    html = '<h2>When did you take ' + escapeHtml(d.med) + '?</h2>' +
+      '<p class="muted">It was planned for ' + prettyTime(d.time) + '. Morpheus will re-plan the rest of today around the real time.</p>' +
+      '<label class="field">Time taken <input type="time" id="late-time" value="' + nowHHMM() + '"></label>' +
+      '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeDoseModal()">Cancel</button>' +
+      '<button class="btn btn-primary" onclick="saveDose(' + medId + ', ' + dose + ', \'late\', document.getElementById(\'late-time\').value)">Save</button></div>';
+  } else {
+    var later = state.days[0].doses.filter(function(x) { return x.med_id === medId && x.dose > dose && !x.log; })[0];
+    var next = later ? 'Your next ' + escapeHtml(d.med) + ' dose is planned for ' + prettyTime(later.time) + ' today.'
+                     : 'This was your last ' + escapeHtml(d.med) + ' dose today.';
+    var label = med.missed_policy
+      ? '<div class="label-box"><div class="label-head">What the label says</div>' + escapeHtml(med.missed_policy) +
+        (med.missed_quote ? '<button class="source-btn" onclick="toggle(\'q-missed\')">' + icon('source', 'icon-sm') + 'See the source</button>' +
+          '<div class="quote" id="q-missed">“' + escapeHtml(med.missed_quote) + '”</div>' : '') + '</div>'
+      : '<div class="label-box none"><div class="label-head">What the label says</div>' +
+        'The label gives no missed-dose instructions for this drug. Ask your pharmacist what to do.</div>';
+    // Many labels already say this; repeat it only when this one doesn't
+    var labelWarns = /two doses|double/i.test(med.missed_policy || '');
+    html = '<h2>Missed ' + escapeHtml(d.med) + '</h2>' +
+      '<p class="muted">Planned for ' + prettyTime(d.time) + '. ' + next + '</p>' + label +
+      (labelWarns ? '' : '<p class="never-double">' + icon('alert', 'icon-sm') + 'Don’t take two doses at once to make up for a missed one.</p>') +
+      '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeDoseModal()">Cancel</button>' +
+      '<button class="btn btn-ghost" onclick="saveDose(' + medId + ', ' + dose + ', \'skipped\')">Skip this dose</button>' +
+      '<button class="btn btn-primary" onclick="saveDose(' + medId + ', ' + dose + ', \'late\', nowHHMM())">Take it now</button></div>';
+  }
+  document.getElementById('dose-modal-body').innerHTML = html;
+  document.getElementById('dose-modal').classList.add('open');
+}
+function closeDoseModal() { document.getElementById('dose-modal').classList.remove('open'); }
+function replanHtml(r) {
+  if (!r) return '';
+  var moves = r.moved.length
+    ? r.moved.map(function(m) {
+        return '<li>' + escapeHtml(m.med) + ': ' + prettyTime(m.from) + ' → <strong>' + prettyTime(m.to) + '</strong></li>';
+      }).join('')
+    : '<li>No other pills needed to move.</li>';
+  return '<div class="replan">' + icon('clock') + '<div><strong>Re-planned the rest of today</strong> because ' +
+    escapeHtml(r.med) + ' was taken at ' + prettyTime(r.taken_time) + '. Pills you hadn’t marked yet were moved to keep ' +
+    'every label rule:<ul>' + moves + '</ul></div></div>';
 }
 function renderDay() {
   var today = state.days[0];
@@ -422,8 +549,10 @@ function renderDay() {
   var rows = state.events.map(function(e) { return { time: e.time, event: e.name }; });
   groupByTime(today.doses).forEach(function(g) { rows.push({ time: g.time, doses: g.doses }); });
   rows.sort(function(a, b) { return toMin(a.time) - toMin(b.time) || (a.doses ? 1 : -1); });
-  return '<ul class="timeline">' + rows.map(function(row, i) {
-    var past = toMin(row.time) < now - 30 ? ' past' : '';
+  return replanHtml(today.replanned) + '<ul class="timeline">' + rows.map(function(row, i) {
+    // Fade what's behind you: past events, and pill times where every dose is marked
+    var done = row.event ? toMin(row.time) < now - 30 : row.doses.every(function(d) { return d.log; });
+    var past = done ? ' past' : '';
     var body = row.event
       ? '<div class="t-body t-event">' + escapeHtml(row.event) + '</div>'
       : '<div class="t-body">' + row.doses.map(function(d, j) { return doseHtml(d, i + '-' + j); }).join('') + '</div>';
@@ -468,11 +597,12 @@ function renderAlerts() {
 function upcoming() {
   var now = nowMinutes();
   for (var i = 0; i < state.days.length; i++) {
-    var groups = groupByTime(state.days[i].doses);
+    // Doses already marked taken, late or skipped are done
+    var groups = groupByTime(state.days[i].doses.filter(function(d) { return !d.log; }));
     for (var j = 0; j < groups.length; j++) {
       var t = toMin(groups[j].time);
-      // A dose stays "due" for 30 minutes after its time
-      if (i > 0 || t >= now - 30) return { dayIndex: i, group: groups[j], minutes: t };
+      // A dose stays "due" until it's marked, for up to 2 hours after its time
+      if (i > 0 || t >= now - 120) return { dayIndex: i, group: groups[j], minutes: t };
     }
   }
   return null;
