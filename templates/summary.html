@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morpheus — Summary for your doctor</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='morpheus.css') }}">
+<style>
+.main { max-width: 860px; }
+.toolbar { display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+.doc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 36px 40px; box-shadow: var(--shadow); }
+.doc h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.doc h2 { font-size: 1.05rem; font-weight: 800; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.meta { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th { text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.generic { color: var(--text-muted); font-size: 0.82rem; }
+.entry { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.entry:last-child { border-bottom: none; }
+.entry-head { font-weight: 700; }
+.entry-meta { color: var(--text-muted); font-size: 0.85rem; }
+.verdict { margin-top: 6px; font-size: 0.9rem; }
+.verdict.serious { color: var(--red); font-weight: 700; }
+.match { margin: 6px 0 0 14px; font-size: 0.86rem; }
+.quote { margin: 3px 0 0; padding-left: 10px; border-left: 3px solid var(--border); color: var(--text-muted); }
+.note { font-size: 0.85rem; color: var(--text-muted); margin-top: 18px; }
+.empty { color: var(--text-muted); font-size: 0.92rem; }
+@media print {
+  body { background: white; }
+  .header, .toolbar, .safety { display: none; }
+  .main { padding: 0; max-width: none; }
+  .doc { border: none; box-shadow: none; padding: 0; }
+  .entry, tr { break-inside: avoid; }
+}
+@media (max-width: 640px) { .doc { padding: 20px 16px; } }
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="/dashboard" class="logo"><span class="capsule"><i></i><i></i></span>Morpheus</a>
+</div>
+<div class="main">
+  <div class="toolbar">
+    <button class="btn btn-ghost" onclick="window.location.href='/dashboard'">← Dashboard</button>
+    <button class="btn btn-primary" onclick="window.print()">Print or save as PDF</button>
+  </div>
+  <div class="doc">
+    <h1>Medication summary</h1>
+    <div class="meta">For {{ username }} · Prepared <span id="today"></span> with Morpheus, from FDA drug labels</div>
+
+    <h2>Current medications</h2>
+    {% if meds %}
+    <table>
+      <tr><th>Medication</th><th>Dose</th><th>How often</th><th>Until</th><th>What the label says about timing</th></tr>
+      {% for m in meds %}
+      <tr>
+        <td><strong>{{ m.display_name }}</strong>{% if m.generic %}<div class="generic">{{ m.generic }}</div>{% endif %}</td>
+        <td>{{ m.dose or '—' }}</td>
+        <td>{{ m.how_often }}</td>
+        <td>{{ m.end_date or 'Ongoing' }}</td>
+        <td>{{ m.rule_tags | join(', ') if m.rule_tags else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="empty">No medications listed.</p>{% endif %}
+
+    {% if routine %}
+    <h2>Daily routine</h2>
+    <p style="font-size:0.9rem">Wake {{ routine.wake_time }} · Breakfast {{ routine.breakfast_time }} · Lunch {{ routine.lunch_time }}
+      · Dinner {{ routine.dinner_time }} · Bed {{ routine.bed_time }}</p>
+    {% endif %}
+
+    <h2>Side effects logged</h2>
+    {% for e in entries %}
+    <div class="entry">
+      <div class="entry-head">{{ e.symptom }}{% if e.severity %} · {{ e.severity }}{% endif %}</div>
+      <div class="entry-meta">{{ e.occurred_at.replace('T', ' at ') }}{% if e.note %} · “{{ e.note }}”{% endif %}</div>
+      {% set r = e.result %}
+      {% if r.serious %}
+      <div class="verdict serious">A label lists this as a reason to contact a doctor promptly.</div>
+      {% elif r.listed %}
+      <div class="verdict">Listed as a possible side effect on the label of:</div>
+      {% else %}
+      <div class="verdict">Not listed on the labels of the medications above.</div>
+      {% endif %}
+      {% for m in r.results if m.listed %}
+      <div class="match"><strong>{{ m.med }}</strong>
+        {% if m.faers_count is not none %}<span class="generic"> · reported with this drug in {{ '{:,}'.format(m.faers_count) }} of {{ '{:,}'.format(m.faers_total) }} FDA adverse-event reports</span>{% endif %}
+        <div class="quote">“{{ m.serious_quote if m.serious else m.quote }}”</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">No side effects logged.</p>
+    {% endfor %}
+
+    <p class="note">Label text is quoted from the FDA drug labels (openFDA). Report counts come from the FDA Adverse Event
+      Reporting System (FAERS); a report does not prove the drug caused the problem. Side effects can also be reported
+      to the FDA through MedWatch: {{ medwatch_url }}</p>
+  </div>
+  <p class="safety">Morpheus suggests; your pharmacist or doctor decides. Never stop a medication without checking with them.</p>
+</div>
+<script>
+document.getElementById('today').textContent =
+  new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+</script>
+</body>
+</html>

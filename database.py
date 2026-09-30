@@ -64,6 +64,19 @@ def init_db():
             FOREIGN KEY (med_id) REFERENCES medications(id),
             UNIQUE(user_id, med_id, day, dose_index)
         );
+
+        -- Symptoms the patient logged, with the label/FAERS check done at the time
+        CREATE TABLE IF NOT EXISTS side_effect_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            symptom TEXT NOT NULL,
+            severity TEXT,                 -- 'mild', 'moderate' or 'severe'
+            occurred_at TEXT NOT NULL,     -- YYYY-MM-DDTHH:MM, the patient's local time
+            note TEXT,
+            result_json TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        );
     ''')
     # Databases created before these columns existed
     existing = {row['name'] for row in db.execute('PRAGMA table_info(medications)')}
@@ -200,6 +213,37 @@ def get_medications(user_id):
     ).fetchall()
     db.close()
     return [dict(r) for r in rows]
+
+
+
+# ── SIDE-EFFECT LOG FUNCTIONS ──
+
+def add_side_effect(user_id, symptom, severity, occurred_at, note, result_json):
+    db = get_db()
+    cur = db.execute(
+        'INSERT INTO side_effect_logs (user_id, symptom, severity, occurred_at, note, result_json) VALUES (?, ?, ?, ?, ?, ?)',
+        (user_id, symptom, severity, occurred_at, note, result_json)
+    )
+    db.commit()
+    row = db.execute('SELECT * FROM side_effect_logs WHERE id = ?', (cur.lastrowid,)).fetchone()
+    db.close()
+    return dict(row)
+
+
+def get_side_effects(user_id):
+    db = get_db()
+    rows = db.execute('SELECT * FROM side_effect_logs WHERE user_id = ? ORDER BY occurred_at DESC, id DESC',
+                      (user_id,)).fetchall()
+    db.close()
+    return [dict(r) for r in rows]
+
+
+def delete_side_effect(entry_id, user_id):
+    db = get_db()
+    cur = db.execute('DELETE FROM side_effect_logs WHERE id = ? AND user_id = ?', (entry_id, user_id))
+    db.commit()
+    db.close()
+    return cur.rowcount > 0
 
 
 if __name__ == '__main__':

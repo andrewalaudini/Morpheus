@@ -130,6 +130,36 @@
 .label-head { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
 .never-double { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: var(--red); }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+
+/* Side effects */
+.head-actions { display: flex; gap: 8px; align-items: center; }
+.se-hint { font-size: 0.92rem; margin: -6px 0 14px; }
+.se-grid { display: grid; grid-template-columns: minmax(200px, 2fr) minmax(230px, 1fr) minmax(140px, 1fr); gap: 12px; align-items: end; }
+.se-entry { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 10px; }
+.se-entry.serious { border-color: #f3c3c3; }
+.se-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.se-head .icon-btn { width: 34px; height: 34px; border: none; background: none; }
+.se-symptom { font-weight: 800; font-size: 1.02rem; }
+.se-meta { font-size: 0.85rem; color: var(--text-muted); }
+.se-verdict { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 0.92rem; }
+.se-verdict.serious { display: flex; gap: 10px; background: var(--red-soft); color: #8f2a2a; }
+.se-verdict.serious .icon { color: var(--red); margin-top: 1px; }
+.se-verdict.listed { background: var(--accent-soft); }
+.se-verdict.none { background: var(--bg); color: var(--text-muted); }
+.se-entry .why-btn { margin: 10px 0 0; }
+.se-match { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.se-match:last-of-type { border-bottom: none; }
+.se-match-name { font-weight: 700; }
+.se-flag { font-size: 0.72rem; font-weight: 700; color: var(--red); background: var(--red-soft); border-radius: 20px; padding: 1px 8px; margin-left: 4px; }
+.se-faers { font-size: 0.85rem; color: var(--text-muted); }
+.se-match .source-btn { margin-left: 0; }
+.se-caveat { font-size: 0.8rem; color: var(--text-muted); margin-top: 8px; }
+.se-emergency { font-size: 0.88rem; font-weight: 600; color: var(--red); margin-top: 8px; }
+.se-medwatch { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.88rem; font-weight: 700;
+  color: var(--accent); text-decoration: none; }
+.se-medwatch:hover { text-decoration: underline; }
+@media (max-width: 900px) { .se-grid { grid-template-columns: 1fr 1fr; } .se-grid label:first-child { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .se-grid { grid-template-columns: 1fr; } }
 .reason { font-size: 0.88rem; padding: 3px 0; }
 .reason.warn { color: var(--red); font-weight: 600; }
 .source-btn { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; color: var(--accent);
@@ -249,6 +279,39 @@
     <div id="schedule"><div class="empty">Loading…</div></div>
   </div>
 
+  <!-- Side effects -->
+  <div class="card">
+    <div class="card-head">
+      <h2>Side effects</h2>
+      <div class="head-actions">
+        <button class="icon-btn" title="Summary for your doctor (printable)" aria-label="Summary for your doctor"
+                onclick="window.location.href='/summary'" data-icon="printer"></button>
+        <button class="btn btn-primary" id="toggle-se" onclick="toggleSe()"><span data-icon="plus"></span><span class="add-long">Log a side effect</span><span class="add-short">Log</span></button>
+      </div>
+    </div>
+    <p class="muted se-hint">Noticed something new? Log it and Morpheus checks it against the FDA labels of your medications.</p>
+    <div id="se-msg" class="msg"></div>
+    <div class="add-panel" id="se-panel">
+      <div class="se-grid">
+        <label class="field">What did you notice?
+          <input list="symptom-list" id="se-symptom" placeholder="e.g. Dizziness" autocomplete="off">
+        </label>
+        <datalist id="symptom-list"></datalist>
+        <label class="field">When <input type="datetime-local" id="se-when"></label>
+        <label class="field">How bad
+          <select id="se-severity"><option value="mild">Mild</option><option value="moderate">Moderate</option><option value="severe">Severe</option></select>
+        </label>
+      </div>
+      <label class="field" style="margin-top:12px">Note (optional) <input id="se-note" placeholder="e.g. after standing up quickly"></label>
+      <div class="add-actions">
+        <div class="working" id="se-working"><span class="spinner"></span>Checking your labels and FDA reports…</div>
+        <button class="btn btn-ghost" onclick="toggleSe(false)">Cancel</button>
+        <button class="btn btn-primary" id="se-save" onclick="logSideEffect()">Check and save</button>
+      </div>
+    </div>
+    <div id="se-list"></div>
+  </div>
+
   <p class="safety">Morpheus suggests; your pharmacist or doctor decides. Never stop a medication without checking with them.</p>
 </div>
 
@@ -276,7 +339,9 @@ var ICONS = {
   clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-  undo: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
+  undo: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  printer: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>',
+  external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'
 };
 function icon(name, cls) {
   return '<svg class="icon' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
@@ -285,7 +350,7 @@ document.querySelectorAll('[data-icon]').forEach(function(el) { el.innerHTML = i
 
 var WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 var EVENT_ICONS = { Wake: 'sun', Breakfast: 'meal', Lunch: 'meal', Dinner: 'meal', Bedtime: 'moon' };
-var state = { meds: [], days: [], events: [], view: 'day' };
+var state = { meds: [], days: [], events: [], view: 'day', sideEffects: [], medwatch: '' };
 var notified = {};
 
 // ── helpers ──
@@ -580,6 +645,14 @@ function renderSchedule() {
 }
 function renderAlerts() {
   var seen = {}, items = [];
+  // Serious side effects logged in the last week
+  var weekAgo = isoDate(new Date(Date.now() - 7 * 86400000));
+  state.sideEffects.forEach(function(e) {
+    if (!e.result.serious || e.occurred_at.slice(0, 10) < weekAgo) return;
+    var meds = e.result.results.filter(function(r) { return r.serious; }).map(function(r) { return r.med; });
+    items.push('You logged ' + e.symptom.toLowerCase() + ' on ' + prettyDate(e.occurred_at.slice(0, 10)) + '. ' +
+      labelsOf(meds) + ' to contact your doctor promptly about this. Call your doctor now.');
+  });
   state.days.forEach(function(day) {
     if (!day.ok && day.error && !seen[day.error]) { seen[day.error] = 1; items.push(day.error); }
     day.bent_rules.forEach(function(b) {
@@ -653,19 +726,138 @@ function updateNotifyButton() {
   document.getElementById('notify-btn').style.display = show ? '' : 'none';
 }
 
+// ── side effects ──
+
+// "The label of Metformin says" / "The labels of Metformin and Simvastatin say"
+function labelsOf(names) {
+  return names.length === 1 ? 'The label of ' + names[0] + ' says'
+    : 'The labels of ' + names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' say';
+}
+function localNow() { return isoDate(new Date()) + 'T' + nowHHMM(); }
+function showSeMsg(text, kind) {
+  var el = document.getElementById('se-msg');
+  el.textContent = text; el.className = 'msg visible ' + (kind || 'error');
+}
+function toggleSe(open) {
+  var panel = document.getElementById('se-panel');
+  var willOpen = open === undefined ? !panel.classList.contains('open') : open;
+  panel.classList.toggle('open', willOpen);
+  document.getElementById('toggle-se').style.display = willOpen ? 'none' : '';
+  document.getElementById('se-msg').className = 'msg';
+  if (willOpen) {
+    document.getElementById('se-when').value = localNow();
+    document.getElementById('se-symptom').focus();
+  }
+}
+function logSideEffect() {
+  var symptom = document.getElementById('se-symptom').value.trim();
+  if (!symptom) { showSeMsg('What did you notice?'); return; }
+  var btn = document.getElementById('se-save');
+  btn.disabled = true;
+  document.getElementById('se-working').classList.add('visible');
+  api('/api/side-effects', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      symptom: symptom,
+      occurred_at: document.getElementById('se-when').value,
+      severity: document.getElementById('se-severity').value,
+      note: document.getElementById('se-note').value.trim()
+    })
+  }).then(function(res) {
+    if (!res.ok) { showSeMsg(res.data.error); return; }
+    ['se-symptom', 'se-note'].forEach(function(id) { document.getElementById(id).value = ''; });
+    document.getElementById('se-severity').value = 'mild';
+    toggleSe(false);
+    state.sideEffects.unshift(res.data.entry);
+    renderSideEffects(res.data.entry.id); renderAlerts();
+  }).catch(function() { showSeMsg('Something went wrong. Try again.'); })
+    .finally(function() {
+      btn.disabled = false;
+      document.getElementById('se-working').classList.remove('visible');
+    });
+}
+function deleteSideEffect(id) {
+  if (!confirm('Delete this entry?')) return;
+  api('/api/side-effects/' + id, { method: 'DELETE' }).then(function() {
+    state.sideEffects = state.sideEffects.filter(function(e) { return e.id !== id; });
+    renderSideEffects(); renderAlerts();
+  });
+}
+function prettyWhen(dt) {
+  var d = parseIso(dt.slice(0, 10));
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + prettyTime(dt.slice(11, 16));
+}
+function sideEffectHtml(e, open) {
+  var r = e.result;
+  var listed = r.results.filter(function(x) { return x.listed; });
+  var serious = r.results.filter(function(x) { return x.serious; });
+  var verdict;
+  if (serious.length) {
+    verdict = '<div class="se-verdict serious">' + icon('alert') + '<div><strong>Contact your doctor now.</strong> ' +
+      labelsOf(serious.map(function(x) { return escapeHtml(x.med); })) +
+      ' to get in touch promptly about this. Don’t stop any medication on your own.</div></div>';
+  } else if (listed.length) {
+    verdict = '<div class="se-verdict listed">Listed as a possible side effect of <strong>' +
+      listed.map(function(x) { return escapeHtml(x.med); }).join(', ') +
+      '</strong>. Mention it to your doctor or pharmacist, especially if it keeps happening.</div>';
+  } else {
+    verdict = '<div class="se-verdict none">Not listed on the labels of your medications. It may be unrelated. ' +
+      'Mention it to your doctor or pharmacist if it continues.</div>';
+  }
+  var details = listed.map(function(x, k) {
+    var pct = x.faers_total ? ' (' + (100 * x.faers_count / x.faers_total).toFixed(1) + '%)' : '';
+    var faers = x.faers_count != null
+      ? '<div class="se-faers">Mentioned in ' + x.faers_count.toLocaleString() + ' of ' + x.faers_total.toLocaleString() +
+        ' FDA adverse-event reports for ' + escapeHtml(x.med) + pct + '</div>' : '';
+    var quote = x.serious ? x.serious_quote : x.quote;
+    return '<div class="se-match"><div class="se-match-name">' + escapeHtml(x.med) +
+      (x.serious ? ' <span class="se-flag">contact doctor</span>' : '') + '</div>' + faers +
+      '<button class="source-btn" onclick="toggle(\'seq-' + e.id + '-' + k + '\')">' + icon('source', 'icon-sm') + 'See the source</button>' +
+      '<div class="quote" id="seq-' + e.id + '-' + k + '">“' + escapeHtml(quote) + '”</div></div>';
+  }).join('');
+  var emergency = e.severity === 'severe'
+    ? '<p class="se-emergency">If it feels like an emergency, call 911 or your local emergency number.</p>' : '';
+  return '<div class="se-entry' + (serious.length ? ' serious' : '') + '">' +
+    '<div class="se-head"><div><div class="se-symptom">' + escapeHtml(e.symptom) + '</div>' +
+    '<div class="se-meta">' + prettyWhen(e.occurred_at) + (e.severity ? ' · ' + e.severity : '') +
+    (e.note ? ' · “' + escapeHtml(e.note) + '”' : '') + '</div></div>' +
+    '<button class="icon-btn danger" title="Delete" aria-label="Delete entry" onclick="deleteSideEffect(' + e.id + ')">' + icon('trash') + '</button></div>' +
+    verdict + emergency +
+    (listed.length ? '<button class="why-btn' + (open ? ' open' : '') + '" onclick="toggle(\'sed-' + e.id + '\', this)">Label details and FDA reports' +
+      icon('chevron') + '</button><div class="why' + (open ? ' open' : '') + '" id="sed-' + e.id + '">' + details +
+      '<p class="se-caveat">A report to the FDA doesn’t prove the drug caused the problem; it shows how often people have reported it.</p></div>' : '') +
+    '</div>';
+}
+function renderSideEffects(openId) {
+  var list = document.getElementById('se-list');
+  var footer = '<a class="se-medwatch" href="' + escapeHtml(state.medwatch) + '" target="_blank" rel="noopener">' +
+    icon('external', 'icon-sm') + 'Report a side effect to the FDA (MedWatch)</a>';
+  list.innerHTML = state.sideEffects.length
+    ? state.sideEffects.map(function(e) { return sideEffectHtml(e, e.id === openId); }).join('') + footer
+    : '<div class="empty">Nothing logged yet.</div>' + footer;
+}
+api('/api/side-effects/symptoms').then(function(res) {
+  document.getElementById('symptom-list').innerHTML = (res.data.symptoms || []).map(function(s) {
+    return '<option value="' + escapeHtml(s) + '">';
+  }).join('');
+});
+
 // ── loading ──
 
 function loadAll() {
   var start = isoDate(new Date());
   return Promise.all([
     api('/api/medications'),
-    api('/api/schedule?days=7&start=' + start)
+    api('/api/schedule?days=7&start=' + start),
+    api('/api/side-effects')
   ]).then(function(res) {
     state.meds = res[0].data.medications || [];
     if (res[1].data.redirect) { window.location.href = res[1].data.redirect; return; }
     state.days = res[1].data.days || [];
     state.events = res[1].data.events || [];
-    renderMeds(); renderAlerts(); renderSchedule(); renderNext();
+    state.sideEffects = res[2].data.entries || [];
+    state.medwatch = res[2].data.medwatch_url;
+    renderMeds(); renderAlerts(); renderSchedule(); renderNext(); renderSideEffects();
   }).catch(function() {
     document.getElementById('schedule').innerHTML = '<div class="empty">Could not load your schedule.</div>';
   });

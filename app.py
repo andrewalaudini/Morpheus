@@ -1,13 +1,16 @@
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for
+import json
 import os
 import re
 from datetime import date, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import (init_db, create_user, get_user_by_username, get_user_by_id,
                       get_routine, save_routine, get_medications, add_medication, delete_medication,
-                      log_dose, undo_dose, get_dose_logs)
+                      log_dose, undo_dose, get_dose_logs,
+                      add_side_effect, get_side_effects, delete_side_effect)
 import rxnorm
 import extractor
+import side_effects
 from scheduler import build_schedule
 
 app = Flask(__name__)
@@ -406,6 +409,76 @@ def api_schedule():
                    {'name': 'Dinner', 'time': routine['dinner_time']},
                    {'name': 'Bedtime', 'time': routine['bed_time']}],
     })
+
+
+# ── SIDE-EFFECT LOG ──
+
+SEVERITIES = ('mild', 'moderate', 'severe')
+
+
+def side_effect_entry(row):
+    return dict(row, result=json.loads(row.pop('result_json')))
+
+
+@app.route('/api/side-effects/symptoms')
+def api_symptom_names():
+    if not session.get('user_id'):
+        return jsonify({'error': 'Not logged in'}), 401
+    return jsonify({'symptoms': list(side_effects.SYMPTOMS)})
+
+
+@app.route('/api/side-effects', methods=['GET', 'POST'])
+def api_side_effects():
+    user = get_current_user()
+    if not user:
+        return jsonify({'error': 'Not logged in'}), 401
+    if request.method == 'GET':
+        return jsonify({'entries': [side_effect_entry(r) for r in get_side_effects(user['id'])],
+                        'medwatch_url': side_effects.MEDWATCH_URL})
+    data = request.json or {}
+    symptom = ' '.join(str(data.get('symptom', '')).split())[:80]
+    severity = data.get('severity') if data.get('severity') in SEVERITIES else None
+    occurred_at = str(data.get('occurred_at', '')).strip()
+    note = str(data.get('note', '')).strip()[:500] or None
+    if not symptom:
+        return jsonify({'error': 'What did you notice?'}), 400
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}', occurred_at):
+        return jsonify({'error': 'When did it happen?'}), 400
+    day = parse_date(occurred_at[:10])
+    meds = [m for m in get_medications(user['id']) if day and taking_on(m, day)] or get_medications(user['id'])
+    if not meds:
+        return jsonify({'error': 'Add your medications first, so Morpheus can check their labels.'}), 400
+    result = side_effects.check_symptom(symptom, [
+        {'id': m['id'], 'display_name': m['display_name'], 'ingredient': m['ingredient'] or m['display_name']}
+        for m in meds])
+    row = add_side_effect(user['id'], symptom, severity, occurred_at, note, json.dumps(result))
+    return jsonify({'entry': side_effect_entry(row)})
+
+
+@app.route('/api/side-effects/<int:entry_id>', methods=['DELETE'])
+def api_delete_side_effect(entry_id):
+    user = get_current_user()
+    if not user:
+        return jsonify({'error': 'Not logged in'}), 401
+    if not delete_side_effect(entry_id, user['id']):
+        return jsonify({'error': 'Entry not found'}), 404
+    return jsonify({'success': True})
+
+
+@app.route('/summary')
+def summary():
+    """A printable page for the patient to bring to their doctor or pharmacist."""
+    user = get_current_user()
+    if not user:
+        return redirect(url_for('login'))
+    meds = [med_with_rules(m) for m in get_medications(user['id'])]
+    for m in meds:
+        m['how_often'] = (f"once a week, every {WEEKDAYS[m['weekday']]}" if m['weekday'] is not None
+                          else 'once a day' if m['times_per_day'] == 1 else f"{m['times_per_day']} times a day")
+    return render_template('summary.html', username=user['username'], meds=meds,
+                           routine=get_routine(user['id']),
+                           entries=[side_effect_entry(r) for r in get_side_effects(user['id'])],
+                           medwatch_url=side_effects.MEDWATCH_URL)
 
 
 if __name__ == '__main__':

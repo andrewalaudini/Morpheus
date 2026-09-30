@@ -176,3 +176,17 @@ def faers_reaction_count(ingredient, reaction):
     except NotFound:
         return 0
     return data.get('meta', {}).get('results', {}).get('total', 0)
+
+
+_totals = {}
+
+
+def faers_total(ingredient):
+    """How many FAERS reports mention this drug at all (for context: X of Y reports). Cached."""
+    if ingredient not in _totals:
+        try:
+            data = _get('drug/event.json', search=f'patient.drug.openfda.generic_name:"{ingredient}"', limit=1)
+            _totals[ingredient] = data.get('meta', {}).get('results', {}).get('total', 0)
+        except NotFound:
+            _totals[ingredient] = 0
+    return _totals[ingredient]
