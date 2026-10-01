@@ -7,18 +7,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='morpheus.css') }}">
 <style>
-/* ── Layout: today and the week on the left; next pill, alerts, side effects on the right ── */
-.main { max-width: 1240px; padding-top: 24px; }
-.layout { display: grid; gap: 18px; align-items: start;
-  grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
-  grid-template-areas: "main top" "main side"; grid-template-rows: auto 1fr; }
-.area-main { display: flex; flex-direction: column; gap: 18px; }
-.area-top { grid-area: top; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.area-main { grid-area: main; min-width: 0; }
-.area-side { grid-area: side; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-@media (max-width: 1000px) {
-  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "main" "side"; grid-template-rows: none; }
-}
+/* ── Layout: one column. Next pill and side effects side by side, then alerts, today, the week ── */
+.main { max-width: 1040px; padding-top: 24px; }
+.layout { display: flex; flex-direction: column; gap: 16px; }
+.top-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.layout > *, .top-row > * { min-width: 0; }
+@media (max-width: 760px) { .top-row { grid-template-columns: minmax(0, 1fr); } }
 .card { padding: 18px 20px; }
 .card-head { margin-bottom: 12px; }
 .card h2 { font-size: 1.02rem; }
@@ -167,8 +161,8 @@
 
 <div class="main">
   <div class="layout">
-    <!-- Right column, top: what needs doing now -->
-    <div class="area-top">
+    <!-- What needs doing now, and how you feel -->
+    <div class="top-row">
       <div class="card next" id="next">
         <div class="next-icon" id="next-icon" data-icon="pill"></div>
         <div class="next-body">
@@ -178,27 +172,6 @@
           <div class="next-sub" id="next-sub"></div>
         </div>
       </div>
-      <div class="card alerts" id="alerts"></div>
-    </div>
-
-    <!-- Left column: today, then the week -->
-    <div class="area-main">
-      <div class="card">
-        <div class="card-head">
-          <div class="day-title"><h2>Today</h2><span class="day-date" id="day-date"></span></div>
-          <a class="link manage" href="/settings#medications"><span data-icon="settings"></span>Medications</a>
-        </div>
-        <div class="rules-box" id="rules-box" style="display:none"><div id="rules"></div></div>
-        <div id="schedule"><div class="empty">Loading…</div></div>
-      </div>
-      <div class="card" id="week-card">
-        <div class="card-head"><h2>This week</h2></div>
-        <div id="week"></div>
-      </div>
-    </div>
-
-    <!-- Right column: how you feel -->
-    <div class="area-side">
       <div class="card">
         <div class="card-head">
           <h2>Side effects</h2>
@@ -210,6 +183,20 @@
         </div>
         <div id="se-list"></div>
       </div>
+    </div>
+    <div class="card alerts" id="alerts"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="day-title"><h2>Today</h2><span class="day-date" id="day-date"></span></div>
+        <a class="link manage" href="/settings#medications"><span data-icon="settings"></span>Medications</a>
+      </div>
+      <div class="rules-box" id="rules-box" style="display:none"><div id="rules"></div></div>
+      <div id="schedule"><div class="empty">Loading…</div></div>
+    </div>
+    <div class="card" id="week-card">
+      <div class="card-head"><h2>This week</h2></div>
+      <div id="week"></div>
     </div>
   </div>
   <p class="safety">Morpheus suggests; your pharmacist or doctor decides. Never stop a medication without checking with them.</p>
