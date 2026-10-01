@@ -82,3 +82,62 @@ input:focus, select:focus { border-color: var(--accent); background: var(--surfa
   .main { padding: 20px 16px 48px; }
   .card { padding: 20px 16px; }
 }
+
+/* ── Shared by the dashboard and settings: medication list, in-app windows, notices ── */
+.btn-sm { padding: 7px 12px; font-size: 0.85rem; border-radius: 10px; }
+.empty { color: var(--text-muted); font-size: 0.9rem; padding: 4px 0; }
+/* ── Medications ── */
+.meds { list-style: none; }
+.med { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.med:first-child { border-top: none; padding-top: 0; }
+.med-info { flex: 1; min-width: 0; }
+.med-name { font-weight: 800; font-size: 0.93rem; }
+.med-generic { font-weight: 500; color: var(--text-muted); font-size: 0.8rem; margin-left: 4px; }
+.med-line { font-size: 0.8rem; color: var(--text-muted); }
+.med-line .soon { color: #a15c00; font-weight: 700; }
+.tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.tag { padding: 1px 7px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.tag.none { background: var(--bg); color: var(--text-muted); }
+.tag.held { border: 1px dashed var(--border); background: transparent; color: var(--text-muted); font-family: inherit; cursor: pointer; }
+.tag.held:hover { color: var(--text); border-color: var(--text-muted); }
+.med .icon-btn, .se-item .icon-btn { border: none; background: none; width: 30px; height: 30px; }
+
+/* ── In-app windows and notices (instead of browser pop-ups) ── */
+.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(22,32,47,0.42); z-index: 50;
+  align-items: center; justify-content: center; padding: 16px; }
+.modal-backdrop.open { display: flex; }
+.modal { background: var(--surface); border-radius: 16px; padding: 22px; width: 100%; max-width: 460px; max-height: calc(100vh - 32px);
+  overflow-y: auto; box-shadow: 0 20px 60px rgba(22,32,47,0.25); display: flex; flex-direction: column; gap: 12px;
+  animation: pop 0.15s ease-out; }
+.modal.wide { max-width: 560px; }
+@keyframes pop { from { transform: scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal h2 { font-size: 1.12rem; font-weight: 800; }
+.modal p { font-size: 0.9rem; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 2px; }
+.btn-danger { background: var(--red); color: white; }
+.btn-danger:hover { background: #b83232; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.form-grid .full { grid-column: 1 / -1; }
+.label-box { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; }
+.label-box.none { color: var(--text-muted); }
+.label-head { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 3px; }
+.never-double { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--red); }
+.never-double .icon { width: 15px; height: 15px; }
+.working { display: none; align-items: center; gap: 8px; color: var(--accent); font-size: 0.85rem; margin-right: auto; flex: 1 1 auto; min-width: 0; }
+.modal-actions .btn { flex-shrink: 0; }
+.working.visible { display: flex; }
+.spinner { width: 15px; height: 15px; border: 2.5px solid var(--accent-soft); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.suggest-wrap { position: relative; }
+.suggestions { position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); list-style: none; z-index: 60;
+  display: none; max-height: 220px; overflow-y: auto; }
+.suggestions.visible { display: block; }
+.suggestions li { padding: 8px 12px; cursor: pointer; font-size: 0.92rem; font-weight: 600; color: var(--text);
+  text-transform: none; letter-spacing: 0; }
+.suggestions li.active, .suggestions li:hover { background: var(--accent-soft); }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: var(--text); color: white; font-size: 0.88rem; font-weight: 600; padding: 10px 16px; border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(22,32,47,0.25); z-index: 70; transition: all 0.2s; pointer-events: none; max-width: calc(100% - 32px); }
+.toast.show { opacity: 1; transform: translateX(-50%); }

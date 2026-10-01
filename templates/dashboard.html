@@ -7,11 +7,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='morpheus.css') }}">
 <style>
-/* ── Layout: today on the left; next pill, alerts, medications, side effects on the right ── */
+/* ── Layout: today and the week on the left; next pill, alerts, side effects on the right ── */
 .main { max-width: 1240px; padding-top: 24px; }
 .layout { display: grid; gap: 18px; align-items: start;
   grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
   grid-template-areas: "main top" "main side"; grid-template-rows: auto 1fr; }
+.area-main { display: flex; flex-direction: column; gap: 18px; }
 .area-top { grid-area: top; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .area-main { grid-area: main; min-width: 0; }
 .area-side { grid-area: side; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
@@ -24,8 +25,6 @@
 .head-actions { display: flex; gap: 6px; align-items: center; }
 .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
 .icon-btn .icon { width: 17px; height: 17px; }
-.btn-sm { padding: 7px 12px; font-size: 0.85rem; border-radius: 10px; }
-.empty { color: var(--text-muted); font-size: 0.9rem; padding: 4px 0; }
 .muted { color: var(--text-muted); }
 
 /* ── Next pill ── */
@@ -53,10 +52,7 @@
 /* ── Today ── */
 .day-title { display: flex; align-items: baseline; gap: 8px; }
 .day-date { font-size: 0.88rem; color: var(--text-muted); font-weight: 600; }
-.tabs { display: flex; background: var(--bg); border-radius: 10px; padding: 3px; }
-.tab { padding: 5px 12px; border: none; background: none; color: var(--text-muted); font-weight: 700; font-size: 0.82rem;
-  cursor: pointer; border-radius: 8px; }
-.tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(22,32,47,0.12); }
+.manage { font-size: 0.82rem; }
 .rules-box { background: var(--bg); border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; }
 .rules { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .rule { display: flex; gap: 6px; align-items: flex-start; font-size: 0.88rem; }
@@ -126,23 +122,8 @@
   border-radius: 5px; padding: 2px 5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wflag { display: flex; align-items: center; gap: 3px; font-size: 0.7rem; color: var(--red); font-weight: 700; margin-bottom: 4px; }
 .wflag .icon { width: 12px; height: 12px; }
-@media (max-width: 760px) { .week { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-/* ── Medications ── */
-.meds { list-style: none; }
-.med { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
-.med:first-child { border-top: none; padding-top: 0; }
-.med-info { flex: 1; min-width: 0; }
-.med-name { font-weight: 800; font-size: 0.93rem; }
-.med-generic { font-weight: 500; color: var(--text-muted); font-size: 0.8rem; margin-left: 4px; }
-.med-line { font-size: 0.8rem; color: var(--text-muted); }
-.med-line .soon { color: #a15c00; font-weight: 700; }
-.tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
-.tag { padding: 1px 7px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
-.tag.none { background: var(--bg); color: var(--text-muted); }
-.tag.held { border: 1px dashed var(--border); background: transparent; color: var(--text-muted); font-family: inherit; cursor: pointer; }
-.tag.held:hover { color: var(--text); border-color: var(--text-muted); }
-.med .icon-btn, .se-item .icon-btn { border: none; background: none; width: 30px; height: 30px; }
+/* Phones: the week scrolls sideways inside its card instead of stacking into a long column */
+@media (max-width: 760px) { .week { grid-template-columns: repeat(7, 118px); overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; } .wday { scroll-snap-align: start; } }
 
 /* ── Side effects ── */
 .se-list { display: flex; flex-direction: column; }
@@ -169,45 +150,6 @@
 .link .icon { width: 13px; height: 13px; }
 .link:hover { text-decoration: underline; }
 
-/* ── In-app windows and notices (instead of browser pop-ups) ── */
-.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(22,32,47,0.42); z-index: 50;
-  align-items: center; justify-content: center; padding: 16px; }
-.modal-backdrop.open { display: flex; }
-.modal { background: var(--surface); border-radius: 16px; padding: 22px; width: 100%; max-width: 460px; max-height: calc(100vh - 32px);
-  overflow-y: auto; box-shadow: 0 20px 60px rgba(22,32,47,0.25); display: flex; flex-direction: column; gap: 12px;
-  animation: pop 0.15s ease-out; }
-.modal.wide { max-width: 560px; }
-@keyframes pop { from { transform: scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
-.modal h2 { font-size: 1.12rem; font-weight: 800; }
-.modal p { font-size: 0.9rem; }
-.modal-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 2px; }
-.btn-danger { background: var(--red); color: white; }
-.btn-danger:hover { background: #b83232; }
-.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-.form-grid .full { grid-column: 1 / -1; }
-.label-box { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; }
-.label-box.none { color: var(--text-muted); }
-.label-head { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 3px; }
-.never-double { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--red); }
-.never-double .icon { width: 15px; height: 15px; }
-.working { display: none; align-items: center; gap: 8px; color: var(--accent); font-size: 0.85rem; margin-right: auto; flex: 1 1 auto; min-width: 0; }
-.modal-actions .btn { flex-shrink: 0; }
-.working.visible { display: flex; }
-.spinner { width: 15px; height: 15px; border: 2.5px solid var(--accent-soft); border-top-color: var(--accent);
-  border-radius: 50%; animation: spin 0.8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.suggest-wrap { position: relative; }
-.suggestions { position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; background: var(--surface);
-  border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); list-style: none; z-index: 60;
-  display: none; max-height: 220px; overflow-y: auto; }
-.suggestions.visible { display: block; }
-.suggestions li { padding: 8px 12px; cursor: pointer; font-size: 0.92rem; font-weight: 600; color: var(--text);
-  text-transform: none; letter-spacing: 0; }
-.suggestions li.active, .suggestions li:hover { background: var(--accent-soft); }
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0;
-  background: var(--text); color: white; font-size: 0.88rem; font-weight: 600; padding: 10px 16px; border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(22,32,47,0.25); z-index: 70; transition: all 0.2s; pointer-events: none; max-width: calc(100% - 32px); }
-.toast.show { opacity: 1; transform: translateX(-50%); }
 @media (max-width: 640px) { .slot { grid-template-columns: 64px minmax(0, 1fr); gap: 8px; } .slot-time { font-size: 0.8rem; } .event { padding-left: 72px; } }
 </style>
 </head>
@@ -239,30 +181,24 @@
       <div class="card alerts" id="alerts"></div>
     </div>
 
-    <!-- Left column: the day -->
+    <!-- Left column: today, then the week -->
     <div class="area-main">
       <div class="card">
         <div class="card-head">
-          <div class="day-title"><h2 id="schedule-title">Today</h2><span class="day-date" id="day-date"></span></div>
-          <div class="tabs">
-            <button class="tab active" id="tab-day" onclick="setView('day')">Today</button>
-            <button class="tab" id="tab-week" onclick="setView('week')">Week</button>
-          </div>
+          <div class="day-title"><h2>Today</h2><span class="day-date" id="day-date"></span></div>
+          <a class="link manage" href="/settings#medications"><span data-icon="settings"></span>Medications</a>
         </div>
         <div class="rules-box" id="rules-box" style="display:none"><div id="rules"></div></div>
         <div id="schedule"><div class="empty">Loading…</div></div>
       </div>
+      <div class="card" id="week-card">
+        <div class="card-head"><h2>This week</h2></div>
+        <div id="week"></div>
+      </div>
     </div>
 
-    <!-- Right column: what you take, and how you feel -->
+    <!-- Right column: how you feel -->
     <div class="area-side">
-      <div class="card">
-        <div class="card-head">
-          <h2>Medications</h2>
-          <button class="btn btn-primary btn-sm" onclick="openAddMed()"><span data-icon="plus"></span>Add</button>
-        </div>
-        <ul class="meds" id="med-list"><li class="empty">Loading…</li></ul>
-      </div>
       <div class="card">
         <div class="card-head">
           <h2>Side effects</h2>
@@ -286,224 +222,23 @@
 <div class="toast" id="toast" role="status"></div>
 <datalist id="symptom-list"></datalist>
 
+<script src="{{ url_for('static', filename='common.js') }}"></script>
 <script>
-// Icons: Lucide (ISC license), inlined so the page needs no extra requests
-var ICONS = {
-  settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
-  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
-  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
-  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
-  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-  pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
-  source: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
-  meal: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
-  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
-  chevron: '<path d="m6 9 6 6 6-6"/>',
-  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
-  check: '<path d="M20 6 9 17l-5-5"/>',
-  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-  undo: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
-  printer: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>',
-  external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'
-};
-function icon(name, cls) {
-  return '<svg class="icon' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
-}
-document.querySelectorAll('[data-icon]').forEach(function(el) { el.innerHTML = icon(el.dataset.icon) + el.innerHTML; });
 
-var WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 var EVENT_ICONS = { Wake: 'sun', Breakfast: 'meal', Lunch: 'meal', Dinner: 'meal', Bedtime: 'moon' };
 var MARK_AHEAD_MIN = 60;   // dose buttons show from an hour before a dose is due
 var SE_SHOWN = 3;          // latest side effects shown before "Show all"
-var state = { meds: [], days: [], events: [], view: 'day', sideEffects: [], medwatch: '', rules: null, seShowAll: false };
+var state = { meds: [], days: [], events: [], sideEffects: [], medwatch: '', rules: null, seShowAll: false };
 var REMIND_AGAIN_MIN = 30;  // a second reminder if a due dose still isn't marked
 var NOTIFIED_KEY = 'morpheus-notified';
 var notified = loadNotified();   // kept across reloads so a dose isn't announced twice
 
-// ── helpers ──
-
-function escapeHtml(text) {
-  var d = document.createElement('div');
-  d.appendChild(document.createTextNode(text == null ? '' : text));
-  return d.innerHTML;
-}
-function api(url, options) {
-  return fetch(url, options).then(function(r) {
-    if (r.status === 401) { window.location.href = '/login'; throw new Error('Not logged in'); }
-    return r.json().then(function(data) { return { ok: r.ok, data: data }; });
-  });
-}
-function postJson(url, body, method) {
-  return api(url, { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-}
-function doLogout() { fetch('/api/logout', { method: 'POST' }).then(function() { window.location.href = '/login'; }); }
-function isoDate(d) {
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
-function parseIso(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
-function nowMinutes() { var n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
-function nowHHMM() { var n = new Date(); return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); }
-function toMin(hhmm) { var p = hhmm.split(':'); return +p[0] * 60 + +p[1]; }
-function prettyTime(hhmm) {
-  var m = toMin(hhmm), h = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0');
-  return ((h + 11) % 12 + 1) + ':' + mm + (h < 12 ? ' am' : ' pm');
-}
-function prettyDate(iso) { return parseIso(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
-function daysBetween(a, b) { return Math.round((parseIso(b) - parseIso(a)) / 86400000); }
-function toggle(id, btn) { document.getElementById(id).classList.toggle('open'); if (btn) btn.classList.toggle('open'); }
-function groupByTime(doses) {
-  var groups = [];
-  doses.forEach(function(d) {
-    var last = groups[groups.length - 1];
-    if (last && last.time === d.time) last.doses.push(d); else groups.push({ time: d.time, doses: [d] });
-  });
-  return groups;
-}
-function sourceHtml(quote, id) {
-  return '<button class="source-btn" onclick="toggle(\'' + id + '\')">' + icon('source') + 'See the source</button>' +
-    '<div class="quote" id="' + id + '">“' + escapeHtml(quote) + '”</div>';
-}
-
-// ── in-app windows and notices ──
-
-function openModal(html, wide) {
-  var body = document.getElementById('modal-body');
-  body.className = 'modal' + (wide ? ' wide' : '');
-  body.innerHTML = html;
-  document.getElementById('modal').classList.add('open');
-  var first = body.querySelector('input, select');
-  if (first) first.focus();
-}
-function closeModal() { document.getElementById('modal').classList.remove('open'); }
-document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
-var confirmAction = null;
-function confirmModal(title, text, label, onConfirm) {
-  confirmAction = onConfirm;
-  openModal('<h2>' + escapeHtml(title) + '</h2><p class="muted">' + escapeHtml(text) + '</p>' +
-    '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>' +
-    '<button class="btn btn-danger" onclick="var f = confirmAction; closeModal(); f();">' + escapeHtml(label) + '</button></div>');
-}
-var toastTimer = null;
-function toast(text) {
-  var el = document.getElementById('toast');
-  el.textContent = text; el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2600);
-}
-function modalError(text) {
-  var el = document.getElementById('modal-error');
-  if (el) { el.textContent = text; el.className = 'msg error visible'; } else { toast(text); }
-}
-
-// ── medications ──
-
-function medLine(m) {
-  var today = isoDate(new Date());
-  var how = m.weekday != null ? 'every ' + WEEKDAYS[m.weekday] : m.times_per_day === 1 ? 'once a day' : m.times_per_day + '× a day';
-  var when = 'ongoing';
-  if (m.start_date && m.start_date > today) when = 'starts ' + prettyDate(m.start_date);
-  else if (m.end_date) {
-    var left = daysBetween(today, m.end_date) + 1;
-    when = left <= 0 ? 'finished' : '<span class="soon">' + (left === 1 ? 'last day today' : left + ' days left') + '</span>';
-  }
-  return [m.dose, how].filter(Boolean).map(escapeHtml).join(' · ') + ' · ' + when;
-}
-function renderMeds() {
-  var list = document.getElementById('med-list');
-  if (!state.meds.length) { list.innerHTML = '<li class="empty">No medications yet. Add your first one.</li>'; return; }
-  list.innerHTML = state.meds.map(function(m) {
-    var tags = m.rules_ready ? (m.rule_tags || []).map(function(t) {
-      return '<span class="tag' + (t.indexOf('no timing rule') === 0 ? ' none' : '') + '">' + escapeHtml(t) + '</span>';
-    }).join('') : '<span class="tag none">label not read yet</span>';
-    var held = m.held_back || [];
-    if (held.length) tags += '<button class="tag held" onclick="openHeldBack(' + m.id + ')" title="Rules the label didn’t support">' +
-      held.length + (held.length === 1 ? ' rule' : ' rules') + ' held back</button>';
-    return '<li class="med"><div class="med-info"><div><span class="med-name">' + escapeHtml(m.display_name) + '</span>' +
-      (m.generic ? '<span class="med-generic">' + escapeHtml(m.generic) + '</span>' : '') + '</div>' +
-      '<div class="med-line">' + medLine(m) + '</div><div class="tags">' + tags + '</div></div>' +
-      '<button class="icon-btn danger" title="Remove" aria-label="Remove ' + escapeHtml(m.display_name) + '" ' +
-      'onclick="removeMed(' + m.id + ')">' + icon('trash') + '</button></li>';
-  }).join('');
-}
-function openHeldBack(medId) {
-  var m = state.meds.filter(function(x) { return x.id === medId; })[0];
-  openModal('<h2>Held back for ' + escapeHtml(m.display_name) + '</h2>' +
-    '<p class="muted">Morpheus double-checks every rule against the label sentence it came from. ' +
-    'These didn’t match what the label says, so Morpheus doesn’t use them. Ask your pharmacist if they matter for you.</p>' +
-    m.held_back.map(function(h) {
-      return '<div class="label-box"><div class="label-head">' + escapeHtml(h.text) + '</div>' + escapeHtml(h.reason) + '</div>';
-    }).join('<div style="height:8px"></div>') +
-    '<div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">OK</button></div>');
-}
-function openAddMed() {
-  openModal('<h2>Add a medication</h2>' +
-    '<p class="muted">Morpheus reads its FDA label and fits it into your day. Use the prescription’s times per day.</p>' +
-    '<div id="modal-error" class="msg"></div>' +
-    '<div class="form-grid">' +
-    '<div class="suggest-wrap full"><label class="field">Medication <input type="text" id="med-name" placeholder="e.g. Synthroid or levothyroxine" autocomplete="off"></label>' +
-    '<ul class="suggestions" id="suggestions"></ul></div>' +
-    '<label class="field">Dose <input type="text" id="med-dose" placeholder="e.g. 50 mcg"></label>' +
-    '<label class="field">How often <select id="med-freq" onchange="document.getElementById(\'weekday-field\').style.display = this.value === \'weekly\' ? \'\' : \'none\'">' +
-    '<option value="1">Once a day</option><option value="2">2× a day</option><option value="3">3× a day</option>' +
-    '<option value="4">4× a day</option><option value="weekly">Once a week</option></select></label>' +
-    '<label class="field" id="weekday-field" style="display:none">On <select id="med-weekday">' +
-    WEEKDAYS.map(function(d, i) { return '<option value="' + i + '">' + d + '</option>'; }).join('') + '</select></label>' +
-    '<label class="field">Until (optional) <input type="date" id="med-until"></label></div>' +
-    '<div class="modal-actions"><div class="working" id="working"><span class="spinner"></span>Reading the FDA label…</div>' +
-    '<button class="btn btn-ghost" onclick="closeModal()">Cancel</button>' +
-    '<button class="btn btn-primary" id="add-med" onclick="addMedication()">Add</button></div>', true);
-  setupAutocomplete();
-}
-function addMedication() {
-  var name = document.getElementById('med-name').value.trim();
-  if (!name) { modalError('Type a medication name.'); return; }
-  var freq = document.getElementById('med-freq').value;
-  var btn = document.getElementById('add-med');
-  btn.disabled = true;
-  document.getElementById('working').classList.add('visible');
-  postJson('/api/medications', {
-    name: name, dose: document.getElementById('med-dose').value.trim(),
-    frequency: freq === 'weekly' ? 'weekly' : 'daily', times_per_day: freq === 'weekly' ? 1 : +freq,
-    weekday: document.getElementById('med-weekday').value, start_date: isoDate(new Date()),
-    end_date: document.getElementById('med-until').value || null
-  }).then(function(res) {
-    if (!res.ok) { modalError(res.data.error); return; }
-    closeModal();
-    toast(res.data.warning || res.data.medication.display_name + ' added. Your schedule is updated.');
-    loadAll();
-  }).catch(function() { modalError('Something went wrong. Try again.'); })
-    .finally(function() {
-      btn.disabled = false;
-      var w = document.getElementById('working'); if (w) w.classList.remove('visible');
-    });
-}
-function removeMed(id) {
-  var med = state.meds.find(function(m) { return m.id === id; });
-  var name = med ? med.display_name : 'this medication';
-  confirmModal('Remove ' + name + '?', 'It comes off your list and your schedule is re-planned without it. ' +
-    'This doesn’t change your prescription. Check with your doctor before stopping any medication.', 'Remove', function() {
-    api('/api/medications/' + id, { method: 'DELETE' }).then(function(res) {
-      toast(res.ok ? name + ' removed.' : (res.data.error || 'Could not remove it.'));
-      loadAll();
-    });
-  });
-}
-
 // ── today: rules, timeline, week ──
 
-function setView(view) {
-  state.view = view;
-  document.getElementById('tab-day').className = 'tab' + (view === 'day' ? ' active' : '');
-  document.getElementById('tab-week').className = 'tab' + (view === 'week' ? ' active' : '');
-  document.getElementById('schedule-title').textContent = view === 'day' ? 'Today' : 'This week';
-  renderRules(); renderSchedule();
-}
 function renderRules() {
   var box = document.getElementById('rules-box');
   var data = state.rules || {}, items = data.items || [], none = data.not_mentioned || [];
-  box.style.display = state.meds.length && state.view === 'day' && (items.length || none.length) ? '' : 'none';
+  box.style.display = state.meds.length && (items.length || none.length) ? '' : 'none';
   var list = items.map(function(item, n) {
     var why = item.sources.map(function(s, k) {
       return '<div class="reason"><strong>' + escapeHtml(s.med) + '</strong>' + (s.why ? ': ' + escapeHtml(s.why) : '') +
@@ -556,7 +291,8 @@ function renderDay() {
   var today = state.days[0];
   if (!today) return '<div class="empty">No schedule yet.</div>';
   if (!today.ok) return '<div class="empty">' + escapeHtml(today.error) + '</div>';
-  if (!today.doses.length) return '<div class="empty">No pills today. Add a medication to build your schedule.</div>';
+  if (!today.doses.length) return '<div class="empty">' + (state.meds.length ? 'No pills today.'
+    : 'No medications yet. <a class="link" href="/settings#medications">Add them in Settings</a> and Morpheus will plan your day.') + '</div>';
   var rows = state.events.map(function(e) { return { time: e.time, event: e.name }; });
   groupByTime(today.doses).forEach(function(g) { rows.push({ time: g.time, doses: g.doses }); });
   rows.sort(function(a, b) { return toMin(a.time) - toMin(b.time) || (a.doses ? 1 : -1); });
@@ -583,7 +319,9 @@ function renderWeek() {
   }).join('') + '</div>';
 }
 function renderSchedule() {
-  document.getElementById('schedule').innerHTML = state.view === 'day' ? renderDay() : renderWeek();
+  document.getElementById('schedule').innerHTML = renderDay();
+  document.getElementById('week-card').style.display = state.meds.length ? '' : 'none';
+  document.getElementById('week').innerHTML = renderWeek();
 }
 
 // ── taken / late / missed ──
@@ -673,7 +411,7 @@ function renderNext() {
     document.getElementById('next-time').textContent = state.meds.length ? 'All done' : '';
     document.getElementById('next-label').textContent = 'Next pill';
     document.getElementById('next-pills').textContent = state.meds.length ? 'Nothing else scheduled this week' : 'No medications yet';
-    document.getElementById('next-sub').textContent = state.meds.length ? '' : 'Add your medications and Morpheus will plan your day.';
+    document.getElementById('next-sub').textContent = state.meds.length ? '' : 'Add your medications in Settings.';
     return;
   }
   var names = next.group.doses.map(function(d) { return d.med; }).join(', ');
@@ -805,41 +543,6 @@ function deleteSideEffect(id) {
   });
 }
 
-// ── medication-name autocomplete (inside the add window) ──
-
-function setupAutocomplete() {
-  var input = document.getElementById('med-name'), box = document.getElementById('suggestions');
-  var timer = null, active = -1, names = [];
-  function close() { box.className = 'suggestions'; active = -1; names = []; }
-  function pick(i) { input.value = names[i]; close(); document.getElementById('med-dose').focus(); }
-  function render() {
-    if (!names.length) { close(); return; }
-    box.innerHTML = names.map(function(n, i) {
-      return '<li class="' + (i === active ? 'active' : '') + '" data-i="' + i + '">' + escapeHtml(n) + '</li>';
-    }).join('');
-    box.className = 'suggestions visible';
-  }
-  box.addEventListener('mousedown', function(e) { var li = e.target.closest('li'); if (li) { e.preventDefault(); pick(+li.dataset.i); } });
-  input.addEventListener('input', function() {
-    clearTimeout(timer);
-    var q = input.value.trim();
-    if (q.length < 2) { close(); return; }
-    timer = setTimeout(function() {
-      api('/api/drugs/suggest?q=' + encodeURIComponent(q)).then(function(res) {
-        if (input.value.trim() !== q) return;
-        names = res.data.names || []; active = -1; render();
-      });
-    }, 150);
-  });
-  input.addEventListener('keydown', function(e) {
-    if (e.key === 'ArrowDown' && names.length) { e.preventDefault(); active = (active + 1) % names.length; render(); }
-    else if (e.key === 'ArrowUp' && names.length) { e.preventDefault(); active = (active - 1 + names.length) % names.length; render(); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (active >= 0) pick(active); else addMedication(); }
-    else if (e.key === 'Escape' && names.length) { e.stopPropagation(); close(); }
-  });
-  input.addEventListener('blur', function() { setTimeout(close, 100); });
-}
-
 // ── loading ──
 
 function loadAll() {
@@ -855,7 +558,7 @@ function loadAll() {
     state.sideEffects = res[2].data.entries || [];
     state.medwatch = res[2].data.medwatch_url;
     state.rules = res[3].data;
-    renderMeds(); renderAlerts(); renderRules(); renderSchedule(); renderNext(); renderSideEffects();
+    renderAlerts(); renderRules(); renderSchedule(); renderNext(); renderSideEffects();
   }).catch(function() {
     document.getElementById('schedule').innerHTML = '<div class="empty">Could not load your schedule.</div>';
   });
@@ -874,7 +577,7 @@ loadAll();
 // Keep "next pill" and the dose buttons current; don't redraw while a window is open
 setInterval(function() {
   renderNext();
-  if (state.view === 'day' && !document.getElementById('modal').classList.contains('open')) renderSchedule();
+  if (!document.getElementById('modal').classList.contains('open')) document.getElementById('schedule').innerHTML = renderDay();
 }, 30000);
 </script>
 </body>

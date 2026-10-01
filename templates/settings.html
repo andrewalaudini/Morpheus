@@ -17,6 +17,11 @@
 .row-end { display: flex; align-items: center; gap: 12px; justify-content: flex-end; }
 .status { font-size: 0.9rem; color: var(--accent); font-weight: 600; }
 @media (max-width: 400px) { .times { grid-template-columns: 1fr; } }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+.card h2 { font-size: 1.1rem; }
+.card-head { margin-bottom: 6px; }
+.meds-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
+.meds-foot a { text-decoration: none; }
 </style>
 </head>
 <body>
@@ -37,13 +42,14 @@
   <div class="page-header">
     {% if first_time %}
     <h1>Welcome to Morpheus</h1>
-    <p>First, tell us when you usually wake, eat and go to bed. Many drug labels tie pills to meals, so this is how Morpheus works out your schedule. You can change it any time in Settings.</p>
+    <p>First, tell us when you usually wake, eat and go to bed. Many drug labels tie pills to meals, so this is how Morpheus works out your schedule. Next you’ll add your medications. You can change both any time in Settings.</p>
     {% else %}
     <h1>Settings</h1>
-    <p>Change your daily routine. Your schedule updates to match.</p>
+    <p>Your daily routine and your medications. Your schedule updates to match.</p>
     {% endif %}
   </div>
 
+  <div class="stack">
   <div class="card">
     <h2>Your daily routine</h2>
     <p class="hint">Rough times are fine.</p>
@@ -62,20 +68,42 @@
       </button>
     </div>
   </div>
-  <p class="safety">Morpheus suggests; your pharmacist or doctor decides. Never stop a medication without checking with them.</p>
+  {% if not first_time %}
+  <div class="card" id="medications">
+    <div class="card-head">
+      <h2>Your medications</h2>
+      <button class="btn btn-primary btn-sm" onclick="openAddMed()"><span data-icon="plus"></span>Add</button>
+    </div>
+    <p class="hint">Morpheus reads each one’s FDA label to work out when to take it.</p>
+    <ul class="meds" id="med-list"><li class="empty">Loading…</li></ul>
+    <div class="meds-foot" id="meds-foot" style="display:none">
+      <a class="btn btn-ghost btn-sm" href="/dashboard">See my schedule →</a>
+    </div>
+  </div>
+  {% endif %}
+  </div>
+  <p class="safety" style="margin-top:18px">Morpheus suggests; your pharmacist or doctor decides. Never stop a medication without checking with them.</p>
 </div>
 
+<div class="modal-backdrop" id="modal" onclick="if (event.target === this) closeModal()">
+  <div class="modal" id="modal-body" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="{{ url_for('static', filename='common.js') }}"></script>
+<script src="{{ url_for('static', filename='meds.js') }}"></script>
 <script>
 var FIELDS = ['wake_time', 'breakfast_time', 'lunch_time', 'dinner_time', 'bed_time'];
 var FIRST_TIME = {{ 'true' if first_time else 'false' }};
 
-function doLogout() {
-  fetch('/api/logout', { method: 'POST' }).then(function() { window.location.href = '/login'; });
-}
-function api(url, options) {
-  return fetch(url, options).then(function(r) {
-    if (r.status === 401) { window.location.href = '/login'; throw new Error('Not logged in'); }
-    return r.json().then(function(data) { return { ok: r.ok, data: data }; });
+var state = { meds: [] };
+
+function loadAll() {
+  if (FIRST_TIME) return Promise.resolve();
+  return api('/api/medications').then(function(res) {
+    state.meds = res.data.medications || [];
+    renderMeds();
+    document.getElementById('meds-foot').style.display = state.meds.length ? '' : 'none';
   });
 }
 function loadRoutine() {
@@ -91,13 +119,15 @@ function saveRoutine() {
   api('/api/routine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     .then(function(res) {
       if (!res.ok) { msg.textContent = res.data.error; msg.className = 'msg error visible'; return; }
-      if (FIRST_TIME) { window.location.href = '/dashboard'; return; }
+      // First visit: next stop is adding medications, on this same page
+      if (FIRST_TIME) { window.location.href = '/settings?step=medications#medications'; return; }
       var status = document.getElementById('routine-status');
       status.textContent = 'Saved ✓';
       setTimeout(function() { status.textContent = ''; }, 2500);
     });
 }
 loadRoutine();
+loadAll();
 </script>
 </body>
 </html>
