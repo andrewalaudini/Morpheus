@@ -316,7 +316,9 @@ var EVENT_ICONS = { Wake: 'sun', Breakfast: 'meal', Lunch: 'meal', Dinner: 'meal
 var MARK_AHEAD_MIN = 60;   // dose buttons show from an hour before a dose is due
 var SE_SHOWN = 3;          // latest side effects shown before "Show all"
 var state = { meds: [], days: [], events: [], view: 'day', sideEffects: [], medwatch: '', rules: null, seShowAll: false };
-var notified = {};
+var REMIND_AGAIN_MIN = 30;  // a second reminder if a due dose still isn't marked
+var NOTIFIED_KEY = 'morpheus-notified';
+var notified = loadNotified();   // kept across reloads so a dose isn't announced twice
 
 // ── helpers ──
 
@@ -673,12 +675,29 @@ function renderNext() {
   var first = next.group.doses[0].reasons[0];
   if (first && first.text.indexOf('no timing rule') < 0) sub += ' · ' + first.text;
   document.getElementById('next-sub').textContent = sub;
-  if (due) notify(state.days[0].date + next.group.time, names);
+  if (due) {
+    var key = state.days[0].date + ' ' + next.group.time;
+    if (-delta < REMIND_AGAIN_MIN) notify(key, 'Morpheus: time to take your pills', names);
+    else notify(key + ' again', 'Reminder: not marked yet', names + ' (due ' + prettyTime(next.group.time) + ')');
+  }
 }
-function notify(key, names) {
+function notify(key, title, body) {
   if (notified[key] || !('Notification' in window) || Notification.permission !== 'granted') return;
   notified[key] = true;
-  new Notification('Morpheus: time to take your pills', { body: names });
+  saveNotified();
+  var n = new Notification(title, { body: body, tag: key });
+  n.onclick = function() { window.focus(); n.close(); };
+}
+function loadNotified() {
+  try {
+    var saved = JSON.parse(localStorage.getItem(NOTIFIED_KEY) || '{}');
+    var today = isoDate(new Date()), kept = {};
+    Object.keys(saved).forEach(function(k) { if (k.slice(0, 10) === today) kept[k] = true; });
+    return kept;
+  } catch (e) { return {}; }
+}
+function saveNotified() {
+  try { localStorage.setItem(NOTIFIED_KEY, JSON.stringify(notified)); } catch (e) {}
 }
 function enableNotifications() { Notification.requestPermission().then(updateNotifyButton); }
 function updateNotifyButton() {
