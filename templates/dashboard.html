@@ -132,24 +132,17 @@
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
 
 /* Today's rules */
-.rules-hint { font-size: 0.92rem; margin: -6px 0 14px; }
-.rule-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-.rule-group { border-radius: var(--radius-sm); padding: 12px 14px; background: var(--bg); }
-.rule-group.dont { background: var(--red-soft); }
-.rule-group.careful { background: #fff7e6; }
-.rule-group.do { background: var(--accent-soft); }
-.rule-title { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.82rem; text-transform: uppercase;
-  letter-spacing: 0.05em; margin-bottom: 6px; color: var(--text-muted); }
-.rule-group.dont .rule-title { color: var(--red); }
-.rule-group.careful .rule-title { color: #a15c00; }
-.rule-group.do .rule-title { color: var(--accent); }
-.rule-group ul { list-style: none; }
-.rule-group li { padding: 6px 0; border-top: 1px solid rgba(22,32,47,0.06); font-size: 0.93rem; }
-.rule-group li:first-child { border-top: none; }
-.rule-text { margin-right: 4px; }
-.rule-group .why { background: var(--surface); }
+.rules-card { padding: 18px 24px; }
+.rules-card h2 { margin-bottom: 8px; }
+.rules-sub { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-left: 6px; letter-spacing: 0; }
+.rules { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.rule { display: flex; gap: 8px; align-items: flex-start; font-size: 0.93rem; padding: 2px 0; }
+.rule > .icon { margin-top: 3px; }
+.rule.dont > .icon { color: var(--red); }
+.rule.careful > .icon { color: #c27a00; }
 .rule-source { font-size: 0.86rem; padding: 3px 0; }
 .rule-source .source-btn { margin-left: 2px; }
+.rules-none { font-size: 0.85rem; color: var(--text-muted); margin-top: 6px; }
 
 /* Side effects */
 .head-actions { display: flex; gap: 8px; align-items: center; }
@@ -247,9 +240,8 @@
   <div class="card alerts" id="alerts"></div>
 
   <!-- Today's rules -->
-  <div class="card" id="rules-card">
-    <div class="card-head"><h2>Today’s rules</h2></div>
-    <p class="muted rules-hint">What your medications’ labels say for today: what to do, what to avoid, and why.</p>
+  <div class="card rules-card" id="rules-card">
+    <h2>Today’s rules <span class="rules-sub">how your medicines affect the rest of your day</span></h2>
     <div id="rules"><div class="empty">Loading…</div></div>
   </div>
 
@@ -755,36 +747,26 @@ function updateNotifyButton() {
 
 // ── today's rules ──
 
-var RULE_GROUPS = [
-  { kind: 'dont', title: 'Don’t', icon: 'x' },
-  { kind: 'careful', title: 'Be careful', icon: 'alert' },
-  { kind: 'do', title: 'Do', icon: 'check' },
-  { kind: 'unknown', title: 'Your labels don’t say', icon: 'source' }
-];
-function renderRules(items) {
-  var el = document.getElementById('rules');
-  if (!items.length) {
-    el.innerHTML = '<div class="empty">Add your medications to see today’s rules.</div>';
-    return;
-  }
-  el.innerHTML = '<div class="rule-groups">' + RULE_GROUPS.map(function(g) {
-    var mine = items.filter(function(i) { return i.kind === g.kind; });
-    if (!mine.length) return '';
-    return '<div class="rule-group ' + g.kind + '"><div class="rule-title">' + icon(g.icon, 'icon-sm') + g.title + '</div><ul>' +
-      mine.map(function(item, n) {
-        var key = 'r-' + g.kind + '-' + n;
-        var why = item.sources.map(function(s, k) {
-          return '<div class="rule-source"><strong>' + escapeHtml(s.med) + '</strong>' +
-            (s.why ? ': ' + escapeHtml(s.why) : '') +
-            (s.quote ? ' <button class="source-btn" onclick="toggle(\'' + key + '-q' + k + '\')">' + icon('source', 'icon-sm') +
-              'See the source</button><div class="quote" id="' + key + '-q' + k + '">“' + escapeHtml(s.quote) + '”</div>' : '') +
-            '</div>';
-        }).join('');
-        return '<li><span class="rule-text">' + escapeHtml(item.text) + '</span>' +
-          (item.sources.length ? '<button class="why-btn" onclick="toggle(\'' + key + '\', this)">Why?' + icon('chevron') + '</button>' +
-            '<div class="why" id="' + key + '">' + why + '</div>' : '') + '</li>';
-      }).join('') + '</ul></div>';
-  }).join('') + '</div>';
+function renderRules(data) {
+  var items = data.items || [], none = data.not_mentioned || [];
+  document.getElementById('rules-card').style.display = state.meds.length ? '' : 'none';
+  var list = items.map(function(item, n) {
+    var key = 'r-' + n;
+    var why = item.sources.map(function(s, k) {
+      return '<div class="rule-source"><strong>' + escapeHtml(s.med) + '</strong>' + (s.why ? ': ' + escapeHtml(s.why) : '') +
+        ' <button class="source-btn" onclick="toggle(\'' + key + '-q' + k + '\')">' + icon('source', 'icon-sm') +
+        'See the source</button><div class="quote" id="' + key + '-q' + k + '">“' + escapeHtml(s.quote) + '”</div></div>';
+    }).join('');
+    return '<li class="rule ' + item.kind + '">' + icon(item.kind === 'dont' ? 'x' : 'alert', 'icon-sm') +
+      '<div><span>' + escapeHtml(item.text) + '</span>' +
+      '<button class="why-btn" onclick="toggle(\'' + key + '\', this)">Why?' + icon('chevron') + '</button>' +
+      '<div class="why" id="' + key + '">' + why + '</div></div></li>';
+  }).join('');
+  var footnote = none.length
+    ? '<p class="rules-none">Your labels don’t mention ' + escapeHtml(none.length > 1 ? none.slice(0, -1).join(', ') + ' or ' + none[none.length - 1] : none[0]) +
+      '. Ask your pharmacist if they matter for you.</p>' : '';
+  document.getElementById('rules').innerHTML =
+    (list ? '<ul class="rules">' + list + '</ul>' : '<p class="rules-none">Your labels don’t warn about anything else in your day.</p>') + footnote;
 }
 
 // ── side effects ──
@@ -913,14 +895,14 @@ function loadAll() {
     api('/api/side-effects'),
     api('/api/today-rules?date=' + start)
   ]).then(function(res) {
-    renderRules(res[3].data.items || []);
+    state.rules = res[3].data;
     state.meds = res[0].data.medications || [];
     if (res[1].data.redirect) { window.location.href = res[1].data.redirect; return; }
     state.days = res[1].data.days || [];
     state.events = res[1].data.events || [];
     state.sideEffects = res[2].data.entries || [];
     state.medwatch = res[2].data.medwatch_url;
-    renderMeds(); renderAlerts(); renderSchedule(); renderNext(); renderSideEffects();
+    renderMeds(); renderAlerts(); renderRules(state.rules); renderSchedule(); renderNext(); renderSideEffects();
   }).catch(function() {
     document.getElementById('schedule').innerHTML = '<div class="empty">Could not load your schedule.</div>';
   });
