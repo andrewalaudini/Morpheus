@@ -31,6 +31,107 @@
         "food": "mineral water",
         "rule": "Do not take with mineral water because it reduces absorption",
         "quote": "Do not take alendronate sodium tablets , USP with mineral water, coffee, tea, soda, or juice."
+      }
+    ],
+    "time_of_day": {
+      "when": "morning",
+      "quote": "Alendronate sodium tablets should not be taken at bedtime or before arising for the day."
+    },
+    "separations": [],
+    "other_instructions": [
+      {
+        "instruction": "Do not lie down for at least 30 minutes after taking alendronate and until after your first food of the day",
+        "quote": "Patients should not lie down for at least 30 minutes and until after their first food of the day."
+      }
+    ],
+    "missed_dose": {
+      "policy": "Take the missed dose the next morning and resume the regular schedule; do not take two doses on the same day.",
+      "quote": "If a once\u2011weekly dose of alendronate sodium tablets is missed, instruct patients to take one dose on the morning after they remember. They should not take two doses on the same day but should return to taking one dose once a week, as originally scheduled."
+    },
+    "side_effects": {
+      "common": [
+        {
+          "effect": "abdominal pain",
+          "quote": "abdominal pain"
+        },
+        {
+          "effect": "acid regurgitation",
+          "quote": "acid regurgitation"
+        },
+        {
+          "effect": "constipation",
+          "quote": "constipation"
+        },
+        {
+          "effect": "diarrhea",
+          "quote": "diarrhea"
+        },
+        {
+          "effect": "dyspepsia",
+          "quote": "dyspepsia"
+        },
+        {
+          "effect": "musculoskeletal pain",
+          "quote": "musculoskeletal pain"
+        },
+        {
+          "effect": "nausea",
+          "quote": "nausea"
+        },
+        {
+          "effect": "heartburn",
+          "quote": "Heartburn"
+        }
+      ],
+      "serious": [
+        {
+          "effect": "esophageal irritation (dysphagia, odynophagia, retrosternal pain, heartburn)",
+          "quote": "Patients should be instructed to discontinue alendronate sodium and seek medical attention if they develop dysphagia, odynophagia, retrosternal pain or new or worsening heartburn."
+        },
+        {
+          "effect": "osteonecrosis of the jaw",
+          "quote": "Osteonecrosis of the Jaw"
+        },
+        {
+          "effect": "atypical femoral fractures",
+          "quote": "Atypical Fractures Including Femoral Fractures"
+        },
+        {
+          "effect": "renal impairment",
+          "quote": "Renal Impairment"
+        }
+      ],
+      "timing_or_food_linked": []
+    }
+  },
+  "unverified_quotes": [],
+  "rules_unchecked": {
+    "frequency": {
+      "times_per_day": null,
+      "min_hours_between_doses": null,
+      "quote": null
+    },
+    "food": {
+      "requirement": "empty_stomach",
+      "minutes_before_food": 30,
+      "hours_after_food": null,
+      "quote": "Swallow tablets whole with 6-8 ounces plain water at least 30 minutes before the first food, drink, or medication of the day."
+    },
+    "specific_foods": [
+      {
+        "food": "coffee",
+        "rule": "Do not take with coffee because it reduces absorption",
+        "quote": "Concomitant administration of alendronate with coffee or orange juice reduced bioavailability by approximately 60%."
+      },
+      {
+        "food": "orange juice",
+        "rule": "Do not take with orange juice because it reduces absorption",
+        "quote": "Concomitant administration of alendronate with coffee or orange juice reduced bioavailability by approximately 60%."
+      },
+      {
+        "food": "mineral water",
+        "rule": "Do not take with mineral water because it reduces absorption",
+        "quote": "Do not take alendronate sodium tablets , USP with mineral water, coffee, tea, soda, or juice."
       },
       {
         "food": "antacids",
@@ -114,5 +215,26 @@
       "timing_or_food_linked": []
     }
   },
-  "unverified_quotes": []
+  "quote_check": {
+    "model": "openai/gpt-oss-120b",
+    "checked_at": "2026-10-01T19:55:59+00:00",
+    "rules_checked": 9,
+    "held_back": [
+      {
+        "rule": "specific_foods.3",
+        "text": "antacids: Do not take with antacids because they reduce absorption",
+        "quote": "Before you take other medicines, including antacids, calcium, and other supplements and vitamins.",
+        "verdict": "not_supported",
+        "reason": "Label only says take alendronate before antacids, not that they reduce absorption."
+      },
+      {
+        "rule": "specific_foods.4",
+        "text": "calcium supplements: Do not take with calcium supplements because they reduce absorption",
+        "quote": "Before you take other medicines, including antacids, calcium, and other supplements and vitamins.",
+        "verdict": "not_supported",
+        "reason": "Label advises taking before calcium supplements, without stating absorption reduction."
+      }
+    ],
+    "unrated": []
+  }
 }

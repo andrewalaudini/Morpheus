@@ -162,13 +162,17 @@ def pretty_name(name):
 
 
 def med_with_rules(med):
-    rules = extractor.load_cached_rules(med['ingredient'] or med['display_name'])
+    record = extractor.load_cached_record(med['ingredient'] or med['display_name'])
+    rules = record['rules'] if record else None
+    # Rules the second check found the label doesn't support: not used, but shown
+    held_back = [{'text': h['text'], 'reason': h['reason']}
+                 for h in ((record or {}).get('quote_check') or {}).get('held_back', [])]
     ingredient = med['ingredient'] or ''
     # Brand names get the generic name as a second line
     generic = ingredient if ingredient and ingredient != med['display_name'].lower() else None
     missed = (rules or {}).get('missed_dose') or {}
     return dict(med, generic=generic, rules_ready=rules is not None, rule_tags=rule_summary(rules),
-                missed_policy=missed.get('policy'), missed_quote=missed.get('quote'))
+                missed_policy=missed.get('policy'), missed_quote=missed.get('quote'), held_back=held_back)
 
 
 def parse_date(value):

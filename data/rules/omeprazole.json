@@ -34,6 +34,87 @@
       {
         "instruction": "If a dose is missed, administer as soon as possible. However, if the next scheduled dose is due, do not take the missed dose, and take the next dose on time. Do not take two doses at one time to make up for a missed dose.",
         "quote": "If a dose is missed, administer as soon as possible. However, if the next scheduled dose is due, do not take the missed dose, and take the next dose on time. Do not take two doses at one time to make up for a missed dose."
+      }
+    ],
+    "missed_dose": {
+      "policy": "If a dose is missed, administer as soon as possible. However, if the next scheduled dose is due, do not take the missed dose, and take the next dose on time. Do not take two doses at one time to make up for a missed dose.",
+      "quote": "If a dose is missed, administer as soon as possible. However, if the next scheduled dose is due, do not take the missed dose, and take the next dose on time. Do not take two doses at one time to make up for a missed dose."
+    },
+    "side_effects": {
+      "common": [
+        {
+          "effect": "headache",
+          "quote": "headache (7%)"
+        },
+        {
+          "effect": "abdominal pain",
+          "quote": "abdominal pain (5%)"
+        },
+        {
+          "effect": "nausea",
+          "quote": "nausea (4%)"
+        },
+        {
+          "effect": "diarrhea",
+          "quote": "diarrhea (4%)"
+        },
+        {
+          "effect": "vomiting",
+          "quote": "vomiting (3%)"
+        },
+        {
+          "effect": "flatulence",
+          "quote": "flatulence (3%)"
+        }
+      ],
+      "serious": [
+        {
+          "effect": "Cyanocobalamin (Vitamin B-12) Deficiency",
+          "quote": "Cyanocobalamin (Vitamin B-12) Deficiency"
+        },
+        {
+          "effect": "Hypomagnesemia and Mineral Metabolism",
+          "quote": "Hypomagnesemia and Mineral Metabolism"
+        },
+        {
+          "effect": "Fundic Gland Polyps",
+          "quote": "Fundic Gland Polyps"
+        }
+      ],
+      "timing_or_food_linked": []
+    }
+  },
+  "unverified_quotes": [],
+  "rules_unchecked": {
+    "frequency": {
+      "times_per_day": 1,
+      "min_hours_between_doses": null,
+      "quote": "once daily"
+    },
+    "food": {
+      "requirement": "before_meal",
+      "minutes_before_food": null,
+      "hours_after_food": null,
+      "quote": "Take omeprazole delayed-release capsules before meals."
+    },
+    "specific_foods": [],
+    "time_of_day": {
+      "when": null,
+      "quote": null
+    },
+    "separations": [],
+    "other_instructions": [
+      {
+        "instruction": "Antacids may be used concomitantly with omeprazole delayed-release capsules.",
+        "quote": "Antacids may be used concomitantly with omeprazole delayed-release capsules."
+      },
+      {
+        "instruction": "Swallow omeprazole delayed-release capsules whole; do not chew.",
+        "quote": "Swallow omeprazole delayed-release capsules whole; do not chew."
+      },
+      {
+        "instruction": "If a dose is missed, administer as soon as possible. However, if the next scheduled dose is due, do not take the missed dose, and take the next dose on time. Do not take two doses at one time to make up for a missed dose.",
+        "quote": "If a dose is missed, administer as soon as possible. However, if the next scheduled dose is due, do not take the missed dose, and take the next dose on time. Do not take two doses at one time to make up for a missed dose."
       },
       {
         "instruction": "avoid using with clopidogrel",
@@ -88,5 +169,19 @@
       "timing_or_food_linked": []
     }
   },
-  "unverified_quotes": []
+  "quote_check": {
+    "model": "openai/gpt-oss-120b",
+    "checked_at": "2026-10-01T19:57:13+00:00",
+    "rules_checked": 7,
+    "held_back": [
+      {
+        "rule": "other_instructions.3",
+        "text": "avoid using with clopidogrel",
+        "quote": "administering clopidogrel and omeprazole at different times does not prevent their interaction",
+        "verdict": "not_supported",
+        "reason": "Label only reports interaction study, no avoidance instruction."
+      }
+    ],
+    "unrated": []
+  }
 }

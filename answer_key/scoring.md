@@ -51,3 +51,28 @@ scheduling rules. The other seven drugs were not re-extracted, so their cells ar
   products… should be avoided…"). Grading used the meaning, not the exact quote.
 - Several ✗ cells are rules the AI captured in a different category (foods under Food rather than "tied to timing or
   food"). They are graded strictly here; the app still uses them.
+
+## Second check: does each quote say what its rule says? (`checker.py`)
+
+The quote check only proves a quote is on the label; omeprazole showed a real sentence can still become the wrong
+rule. `checker.py` now gives the LLM each rule as the app applies it, its quote, and the label sentences around the
+quote, and asks: supported, not supported, or contradicted. Anything not supported is held back (not used by the
+scheduler or Today's rules), kept in the rules file for audit, and shown on the medication as "N rules held back".
+
+**Test on the original, wrong omeprazole rules:** both bad separations caught —
+"keep 12 h apart from clopidogrel" → *contradicted* ("12-hour spacing does NOT prevent the interaction");
+"2 h before atazanavir" → *not supported* ("study description, not a patient instruction").
+The correct rules in the same file were kept.
+
+**Run on the cached rules for all 9 drugs (55 rules + 17 lifestyle notes): 7 held back.**
+
+| Drug | Held back | Right call? |
+|---|---|---|
+| Ciprofloxacin | Time of day "any" — *contradicted*: label says morning and evening | Yes (the ½ cell above) |
+| Ciprofloxacin | Lifestyle "avoid strenuous exercise" | Yes — label lists it as a tendon-rupture risk factor, not an instruction |
+| Simvastatin | Lifestyle "limit alcohol" | Yes — label names heavy drinking as a risk factor only |
+| Omeprazole | "Avoid using with clopidogrel" | Yes for its quote (a study result); the label's direct "avoid" sentence wasn't the one cited |
+| Alendronate | Antacids, calcium supplements "…because they reduce absorption" (2) | Strict — the label says to wait before taking them, not why |
+
+None of the held-back rules changed a scheduled time: the only scheduling rule among them is ciprofloxacin's "any time",
+which was a ½ cell. Every food, time-of-day and spacing rule graded ✓ above was kept.

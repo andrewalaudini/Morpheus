@@ -13,5 +13,22 @@
     "driving": null,
     "smoking": null
   },
-  "dropped_unverified": []
+  "dropped_unverified": [],
+  "topics_unchecked": {
+    "alcohol": null,
+    "grapefruit": null,
+    "dairy": null,
+    "caffeine": null,
+    "exercise": null,
+    "sun": null,
+    "driving": null,
+    "smoking": null
+  },
+  "quote_check": {
+    "model": "openai/gpt-oss-120b",
+    "checked_at": "2026-10-01T19:58:02+00:00",
+    "rules_checked": 0,
+    "held_back": [],
+    "unrated": []
+  }
 }

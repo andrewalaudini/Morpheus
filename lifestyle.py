@@ -92,6 +92,9 @@ def get_lifestyle(name, force=False):
         with open(path) as f:
             cached = json.load(f)
         if cached.get('label_set_id') == label['set_id']:
+            if 'quote_check' not in cached:
+                import checker
+                _save(path, checker.check_record(cached, label, kind='lifestyle'))
             return cached
     found = topic_sentences(label)
     topics = {t: None for t in TOPICS}
@@ -110,10 +113,15 @@ def get_lifestyle(name, force=False):
     record = {'drug': name, 'label_set_id': label['set_id'], 'model': MODEL,
               'extracted_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
               'topics': topics, 'dropped_unverified': unverified}
+    import checker   # second pass: does each quote really say what its advice says?
+    _save(path, checker.check_record(record, label, kind='lifestyle'))
+    return record
+
+
+def _save(path, record):
     os.makedirs(LIFESTYLE_DIR, exist_ok=True)
     with open(path, 'w') as f:
         json.dump(record, f, indent=2)
-    return record
 
 
 def main(args):

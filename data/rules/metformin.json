@@ -89,5 +89,97 @@
       ]
     }
   },
-  "unverified_quotes": []
+  "unverified_quotes": [],
+  "rules_unchecked": {
+    "frequency": {
+      "times_per_day": null,
+      "min_hours_between_doses": null,
+      "quote": "Metformin hydrochloride tablets should be given in divided doses with meals"
+    },
+    "food": {
+      "requirement": "with_food",
+      "minutes_before_food": null,
+      "hours_after_food": null,
+      "quote": "Metformin hydrochloride tablets should be given in divided doses with meals"
+    },
+    "specific_foods": [],
+    "time_of_day": {
+      "when": null,
+      "quote": null
+    },
+    "separations": [
+      {
+        "from": "intravascular radiocontrast study",
+        "hours_before": null,
+        "hours_after": null,
+        "quote": "metformin should be temporarily discontinued prior to any intravascular radiocontrast study"
+      },
+      {
+        "from": "surgical procedure",
+        "hours_before": null,
+        "hours_after": null,
+        "quote": "Metformin therapy should be temporarily suspended for any surgical procedure (except minor procedures not associated with restricted intake of food and fluids)"
+      }
+    ],
+    "other_instructions": [
+      {
+        "instruction": "Patients should be cautioned against excessive alcohol intake, either acute or chronic, when taking metformin hydrochloride tablets",
+        "quote": "Patients should be cautioned against excessive alcohol intake, either acute or chronic, when taking metformin hydrochloride tablets"
+      },
+      {
+        "instruction": "You should take metformin with meals",
+        "quote": "You should take metformin with meals"
+      }
+    ],
+    "missed_dose": {
+      "policy": null,
+      "quote": null
+    },
+    "side_effects": {
+      "common": [
+        {
+          "effect": "diarrhea",
+          "quote": "Common side effects of metformin include diarrhea, nausea, and upset stomach"
+        },
+        {
+          "effect": "nausea",
+          "quote": "Common side effects of metformin include diarrhea, nausea, and upset stomach"
+        },
+        {
+          "effect": "upset stomach",
+          "quote": "Common side effects of metformin include diarrhea, nausea, and upset stomach"
+        }
+      ],
+      "serious": [
+        {
+          "effect": "lactic acidosis",
+          "quote": "Lactic acidosis is a rare, but serious, metabolic complication that can occur due to metformin accumulation during treatment with metformin"
+        }
+      ],
+      "timing_or_food_linked": [
+        {
+          "effect": "diarrhea",
+          "linked_to": "taking with meals reduces side effects",
+          "quote": "Taking your medicine with meals can help reduce these side effects"
+        },
+        {
+          "effect": "nausea",
+          "linked_to": "taking with meals reduces side effects",
+          "quote": "Taking your medicine with meals can help reduce these side effects"
+        },
+        {
+          "effect": "upset stomach",
+          "linked_to": "taking with meals reduces side effects",
+          "quote": "Taking your medicine with meals can help reduce these side effects"
+        }
+      ]
+    }
+  },
+  "quote_check": {
+    "model": "openai/gpt-oss-120b",
+    "checked_at": "2026-10-01T19:56:51+00:00",
+    "rules_checked": 5,
+    "held_back": [],
+    "unrated": []
+  }
 }

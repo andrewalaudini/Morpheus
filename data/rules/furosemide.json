@@ -33,5 +33,41 @@
       "timing_or_food_linked": []
     }
   },
-  "unverified_quotes": []
+  "unverified_quotes": [],
+  "rules_unchecked": {
+    "frequency": {
+      "times_per_day": null,
+      "min_hours_between_doses": 6,
+      "quote": "If needed, the same dose can be administered 6 to 8 hours later"
+    },
+    "food": {
+      "requirement": null,
+      "minutes_before_food": null,
+      "hours_after_food": null,
+      "quote": null
+    },
+    "specific_foods": [],
+    "time_of_day": {
+      "when": null,
+      "quote": null
+    },
+    "separations": [],
+    "other_instructions": [],
+    "missed_dose": {
+      "policy": null,
+      "quote": null
+    },
+    "side_effects": {
+      "common": [],
+      "serious": [],
+      "timing_or_food_linked": []
+    }
+  },
+  "quote_check": {
+    "model": "openai/gpt-oss-120b",
+    "checked_at": "2026-10-01T19:56:13+00:00",
+    "rules_checked": 1,
+    "held_back": [],
+    "unrated": []
+  }
 }

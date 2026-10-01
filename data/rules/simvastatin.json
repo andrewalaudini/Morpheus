@@ -75,5 +75,83 @@
       ]
     }
   },
-  "unverified_quotes": []
+  "unverified_quotes": [],
+  "rules_unchecked": {
+    "frequency": {
+      "times_per_day": 1,
+      "min_hours_between_doses": null,
+      "quote": "Take simvastatin tablets USP orally once daily in the evening."
+    },
+    "food": {
+      "requirement": null,
+      "minutes_before_food": null,
+      "hours_after_food": null,
+      "quote": null
+    },
+    "specific_foods": [
+      {
+        "food": "grapefruit juice",
+        "rule": "avoid",
+        "quote": "Avoid grapefruit juice when taking simvastatin."
+      }
+    ],
+    "time_of_day": {
+      "when": "evening",
+      "quote": "Take simvastatin tablets USP orally once daily in the evening."
+    },
+    "separations": [],
+    "other_instructions": [],
+    "missed_dose": {
+      "policy": "If you miss a dose, take it as soon as you remember. If you do not remember until it is time for your next dose, skip the missed dose and go back to your regular schedule. Do not take 2 doses at the same time.",
+      "quote": "If you miss a dose, take it as soon as you remember. If you do not remember until it is time for your next dose, skip the missed dose and go back to your regular schedule."
+    },
+    "side_effects": {
+      "common": [
+        {
+          "effect": "upper respiratory infection",
+          "quote": "upper respiratory infection"
+        },
+        {
+          "effect": "headache",
+          "quote": "headache"
+        },
+        {
+          "effect": "abdominal pain",
+          "quote": "abdominal pain"
+        },
+        {
+          "effect": "constipation",
+          "quote": "constipation"
+        },
+        {
+          "effect": "nausea",
+          "quote": "nausea"
+        }
+      ],
+      "serious": [
+        {
+          "effect": "Immune-Mediated Necrotizing Myopathy",
+          "quote": "Immune-Mediated Necrotizing Myopathy"
+        },
+        {
+          "effect": "Hepatic Dysfunction",
+          "quote": "Hepatic Dysfunction"
+        }
+      ],
+      "timing_or_food_linked": [
+        {
+          "effect": "myopathy and rhabdomyolysis",
+          "linked_to": "grapefruit juice",
+          "quote": "Lipid modifying doses (\u22651 gram/day) of niacin, fibrates, colchicine, and grapefruit juice may also increase the risk of myopathy and rhabdomyolysis"
+        }
+      ]
+    }
+  },
+  "quote_check": {
+    "model": "openai/gpt-oss-120b",
+    "checked_at": "2026-10-01T19:57:18+00:00",
+    "rules_checked": 4,
+    "held_back": [],
+    "unrated": []
+  }
 }

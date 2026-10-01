@@ -140,6 +140,8 @@
 .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
 .tag { padding: 1px 7px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
 .tag.none { background: var(--bg); color: var(--text-muted); }
+.tag.held { border: 1px dashed var(--border); background: transparent; color: var(--text-muted); font-family: inherit; cursor: pointer; }
+.tag.held:hover { color: var(--text); border-color: var(--text-muted); }
 .med .icon-btn, .se-item .icon-btn { border: none; background: none; width: 30px; height: 30px; }
 
 /* ── Side effects ── */
@@ -415,12 +417,25 @@ function renderMeds() {
     var tags = m.rules_ready ? (m.rule_tags || []).map(function(t) {
       return '<span class="tag' + (t.indexOf('no timing rule') === 0 ? ' none' : '') + '">' + escapeHtml(t) + '</span>';
     }).join('') : '<span class="tag none">label not read yet</span>';
+    var held = m.held_back || [];
+    if (held.length) tags += '<button class="tag held" onclick="openHeldBack(' + m.id + ')" title="Rules the label didn’t support">' +
+      held.length + (held.length === 1 ? ' rule' : ' rules') + ' held back</button>';
     return '<li class="med"><div class="med-info"><div><span class="med-name">' + escapeHtml(m.display_name) + '</span>' +
       (m.generic ? '<span class="med-generic">' + escapeHtml(m.generic) + '</span>' : '') + '</div>' +
       '<div class="med-line">' + medLine(m) + '</div><div class="tags">' + tags + '</div></div>' +
       '<button class="icon-btn danger" title="Remove" aria-label="Remove ' + escapeHtml(m.display_name) + '" ' +
       'onclick="removeMed(' + m.id + ')">' + icon('trash') + '</button></li>';
   }).join('');
+}
+function openHeldBack(medId) {
+  var m = state.meds.filter(function(x) { return x.id === medId; })[0];
+  openModal('<h2>Held back for ' + escapeHtml(m.display_name) + '</h2>' +
+    '<p class="muted">Morpheus double-checks every rule against the label sentence it came from. ' +
+    'These didn’t match what the label says, so Morpheus doesn’t use them. Ask your pharmacist if they matter for you.</p>' +
+    m.held_back.map(function(h) {
+      return '<div class="label-box"><div class="label-head">' + escapeHtml(h.text) + '</div>' + escapeHtml(h.reason) + '</div>';
+    }).join('<div style="height:8px"></div>') +
+    '<div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">OK</button></div>');
 }
 function openAddMed() {
   openModal('<h2>Add a medication</h2>' +

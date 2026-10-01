@@ -4,6 +4,27 @@
   "model": "openai/gpt-oss-120b",
   "extracted_at": "2026-10-01T06:33:50+00:00",
   "topics": {
+    "alcohol": null,
+    "grapefruit": {
+      "verdict": "avoid",
+      "advice": "Avoid grapefruit juice",
+      "why": "Raises simvastatin levels and myopathy risk",
+      "quote": "Avoid grapefruit juice when taking simvastatin."
+    },
+    "dairy": null,
+    "caffeine": null,
+    "exercise": {
+      "verdict": "ok",
+      "advice": "Continue regular exercise",
+      "why": "Recommended as part of lifestyle measures",
+      "quote": "Optimize lifestyle measures, including regular exercise, maintaining a healthy body weight, and making healthy food choices."
+    },
+    "sun": null,
+    "driving": null,
+    "smoking": null
+  },
+  "dropped_unverified": [],
+  "topics_unchecked": {
     "alcohol": {
       "verdict": "caution",
       "advice": "Limit alcohol consumption",
@@ -28,5 +49,19 @@
     "driving": null,
     "smoking": null
   },
-  "dropped_unverified": []
+  "quote_check": {
+    "model": "openai/gpt-oss-120b",
+    "checked_at": "2026-10-01T19:58:11+00:00",
+    "rules_checked": 3,
+    "held_back": [
+      {
+        "rule": "alcohol",
+        "text": "Limit alcohol consumption (caution)",
+        "quote": "Patients who consume substantial quantities of alcohol and/or have a history of liver disease may be at increased risk for hepatic injury.",
+        "verdict": "not_supported",
+        "reason": "Label warns risk, does not explicitly advise limiting alcohol"
+      }
+    ],
+    "unrated": []
+  }
 }

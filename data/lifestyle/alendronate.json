@@ -33,5 +33,42 @@
       "quote": "Weight-bearing exercise should be considered along with the modification of certain behavioral factors, such as cigarette smoking and/or excessive alcohol consumption, if these factors exist."
     }
   },
-  "dropped_unverified": []
+  "dropped_unverified": [],
+  "topics_unchecked": {
+    "alcohol": {
+      "verdict": "limit",
+      "advice": "Limit excessive alcohol consumption",
+      "why": "It should be modified as a behavioral factor",
+      "quote": "Weight-bearing exercise should be considered along with the modification of certain behavioral factors, such as cigarette smoking and/or excessive alcohol consumption, if these factors exist."
+    },
+    "grapefruit": null,
+    "dairy": null,
+    "caffeine": {
+      "verdict": "avoid",
+      "advice": "Do not take alendronate with coffee or juice",
+      "why": "These drinks markedly reduce absorption",
+      "quote": "Do not take alendronate sodium tablets , USP with mineral water, coffee, tea, soda, or juice."
+    },
+    "exercise": {
+      "verdict": "ok",
+      "advice": "Include weight\u2011bearing exercise",
+      "why": "It should be considered for bone health",
+      "quote": "Weight-bearing exercise should be considered along with the modification of certain behavioral factors, such as cigarette smoking and/or excessive alcohol consumption, if these factors exist."
+    },
+    "sun": null,
+    "driving": null,
+    "smoking": {
+      "verdict": "avoid",
+      "advice": "Avoid smoking",
+      "why": "It should be modified as a behavioral factor",
+      "quote": "Weight-bearing exercise should be considered along with the modification of certain behavioral factors, such as cigarette smoking and/or excessive alcohol consumption, if these factors exist."
+    }
+  },
+  "quote_check": {
+    "model": "openai/gpt-oss-120b",
+    "checked_at": "2026-10-01T19:57:31+00:00",
+    "rules_checked": 4,
+    "held_back": [],
+    "unrated": []
+  }
 }

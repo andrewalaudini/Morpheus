@@ -7,7 +7,8 @@
 Every rule carries the exact label sentence behind it. After extraction, each quote
 is checked against the label text. A lightly reworded quote is swapped for the real
 sentence (original kept in "quote_repaired_from"); anything else is listed under
-"unverified_quotes" so it can't reach "See the source" unnoticed.
+"unverified_quotes" so it can't reach "See the source" unnoticed. Then checker.py asks whether
+each quote really says what its rule says, and holds back the rules it doesn't.
 """
 import difflib
 import json
@@ -166,13 +167,25 @@ def load_label(name):
         return json.load(f)['label']
 
 
-def load_cached_rules(name):
-    """Rules already extracted for this drug, or None. Never calls the network."""
+def load_cached_record(name):
+    """The cached extraction record for this drug, or None. Never calls the network."""
     path = rules_path(name)
     if not os.path.exists(path):
         return None
     with open(path) as f:
-        return json.load(f)['rules']
+        return json.load(f)
+
+
+def load_cached_rules(name):
+    """Rules already extracted (and checked) for this drug, or None. Never calls the network."""
+    record = load_cached_record(name)
+    return record['rules'] if record else None
+
+
+def _save(path, record):
+    os.makedirs(RULES_DIR, exist_ok=True)
+    with open(path, 'w') as f:
+        json.dump(record, f, indent=2)
 
 
 def get_rules(name, force=False):
@@ -183,6 +196,9 @@ def get_rules(name, force=False):
         with open(path) as f:
             cached = json.load(f)
         if cached.get('label_set_id') == label['set_id']:
+            if 'quote_check' not in cached:
+                import checker
+                _save(path, checker.check_record(cached, label))
             return cached
     rules = _call_llm(name, _label_text(label))
     unverified = repair_quotes(rules, label)
@@ -195,9 +211,8 @@ def get_rules(name, force=False):
         'rules': rules,
         'unverified_quotes': unverified,
     }
-    os.makedirs(RULES_DIR, exist_ok=True)
-    with open(path, 'w') as f:
-        json.dump(record, f, indent=2)
+    import checker   # second pass: does each quote really say what its rule says?
+    _save(path, checker.check_record(record, label))
     return record
 
 
