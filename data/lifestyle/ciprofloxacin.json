@@ -1,0 +1,42 @@
+{
+  "drug": "ciprofloxacin",
+  "label_set_id": "47d1e4c5-f669-4aca-9e8c-0d6bb833b859",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-10-01T06:33:38+00:00",
+  "topics": {
+    "alcohol": null,
+    "grapefruit": null,
+    "dairy": {
+      "verdict": "avoid",
+      "advice": "Avoid taking ciprofloxacin with dairy products alone.",
+      "why": "Decreased absorption possible.",
+      "quote": "With Dairy Products Concomitant administration of ciprofloxacin tablets with dairy products (like milk or yogurt) or calcium-fortified juices alone should be avoided since decreased absorption is possible; however, ciprofloxacin tablets may be taken with a meal that contains these products."
+    },
+    "caffeine": {
+      "verdict": "caution",
+      "advice": "Use caffeine cautiously while taking ciprofloxacin.",
+      "why": "May increase caffeine effects and cause accumulation.",
+      "quote": "Caffeine: Inform patients that ciprofloxacin tablets may increase the effects of caffeine."
+    },
+    "exercise": {
+      "verdict": "avoid",
+      "advice": "Avoid strenuous exercise while on ciprofloxacin.",
+      "why": "Increases risk of tendon rupture.",
+      "quote": "Other factors that may independently increase the risk of tendon rupture include strenuous physical activity, renal failure, and previous tendon disorders such as rheumatoid arthritis."
+    },
+    "sun": {
+      "verdict": "avoid",
+      "advice": "Avoid sun exposure and tanning beds while taking ciprofloxacin.",
+      "why": "Can cause severe photosensitivity and sunburn.",
+      "quote": "Inform patients to minimize or avoid exposure to natural or artificial sunlight (tanning beds or UVA/B treatment) while taking quinolones."
+    },
+    "driving": {
+      "verdict": "avoid",
+      "advice": "Do not drive until you know ciprofloxacin\u2019s effects on you.",
+      "why": "May impair mental alertness and coordination.",
+      "quote": "Do not drive, operate machinery, or do other activities that require mental alertness or coordination until you know how ciprofloxacin tablets affect you."
+    },
+    "smoking": null
+  },
+  "dropped_unverified": []
+}

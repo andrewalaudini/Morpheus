@@ -122,19 +122,24 @@ def _closest(quote, label_sents):
     return best, best_score
 
 
-def _call_llm(drug, label_text):
+def _call_llm(drug, label_text, system_prompt=SYSTEM_PROMPT):
     from groq import Groq
     client = Groq(api_key=GROQ_API_KEY)
-    response = client.chat.completions.create(
-        model=MODEL,
-        temperature=0,
-        response_format={'type': 'json_object'},
-        messages=[
-            {'role': 'system', 'content': SYSTEM_PROMPT},
-            {'role': 'user', 'content': f'Drug: {drug}\n\nLabel text:\n\n{label_text}'},
-        ],
-    )
-    return json.loads(response.choices[0].message.content)
+    for attempt in range(ATTEMPTS):
+        try:
+            response = client.chat.completions.create(
+                model=MODEL,
+                temperature=0,
+                response_format={'type': 'json_object'},
+                messages=[
+                    {'role': 'system', 'content': system_prompt},
+                    {'role': 'user', 'content': f'Drug: {drug}\n\nLabel text:\n\n{label_text}'},
+                ],
+            )
+            return json.loads(response.choices[0].message.content)
+        except Exception:
+            if attempt == ATTEMPTS - 1:
+                raise
 
 
 def rules_path(name):
@@ -173,13 +178,7 @@ def get_rules(name, force=False):
             cached = json.load(f)
         if cached.get('label_set_id') == label['set_id']:
             return cached
-    for attempt in range(ATTEMPTS):
-        try:
-            rules = _call_llm(name, _label_text(label))
-            break
-        except Exception:
-            if attempt == ATTEMPTS - 1:
-                raise
+    rules = _call_llm(name, _label_text(label))
     unverified = repair_quotes(rules, label)
     record = {
         'drug': name,

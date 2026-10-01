@@ -131,6 +131,26 @@
 .never-double { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: var(--red); }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
 
+/* Today's rules */
+.rules-hint { font-size: 0.92rem; margin: -6px 0 14px; }
+.rule-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.rule-group { border-radius: var(--radius-sm); padding: 12px 14px; background: var(--bg); }
+.rule-group.dont { background: var(--red-soft); }
+.rule-group.careful { background: #fff7e6; }
+.rule-group.do { background: var(--accent-soft); }
+.rule-title { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.82rem; text-transform: uppercase;
+  letter-spacing: 0.05em; margin-bottom: 6px; color: var(--text-muted); }
+.rule-group.dont .rule-title { color: var(--red); }
+.rule-group.careful .rule-title { color: #a15c00; }
+.rule-group.do .rule-title { color: var(--accent); }
+.rule-group ul { list-style: none; }
+.rule-group li { padding: 6px 0; border-top: 1px solid rgba(22,32,47,0.06); font-size: 0.93rem; }
+.rule-group li:first-child { border-top: none; }
+.rule-text { margin-right: 4px; }
+.rule-group .why { background: var(--surface); }
+.rule-source { font-size: 0.86rem; padding: 3px 0; }
+.rule-source .source-btn { margin-left: 2px; }
+
 /* Side effects */
 .head-actions { display: flex; gap: 8px; align-items: center; }
 .se-hint { font-size: 0.92rem; margin: -6px 0 14px; }
@@ -225,6 +245,13 @@
   </div>
 
   <div class="card alerts" id="alerts"></div>
+
+  <!-- Today's rules -->
+  <div class="card" id="rules-card">
+    <div class="card-head"><h2>Today’s rules</h2></div>
+    <p class="muted rules-hint">What your medications’ labels say for today: what to do, what to avoid, and why.</p>
+    <div id="rules"><div class="empty">Loading…</div></div>
+  </div>
 
   <!-- Medications -->
   <div class="card">
@@ -726,6 +753,40 @@ function updateNotifyButton() {
   document.getElementById('notify-btn').style.display = show ? '' : 'none';
 }
 
+// ── today's rules ──
+
+var RULE_GROUPS = [
+  { kind: 'dont', title: 'Don’t', icon: 'x' },
+  { kind: 'careful', title: 'Be careful', icon: 'alert' },
+  { kind: 'do', title: 'Do', icon: 'check' },
+  { kind: 'unknown', title: 'Your labels don’t say', icon: 'source' }
+];
+function renderRules(items) {
+  var el = document.getElementById('rules');
+  if (!items.length) {
+    el.innerHTML = '<div class="empty">Add your medications to see today’s rules.</div>';
+    return;
+  }
+  el.innerHTML = '<div class="rule-groups">' + RULE_GROUPS.map(function(g) {
+    var mine = items.filter(function(i) { return i.kind === g.kind; });
+    if (!mine.length) return '';
+    return '<div class="rule-group ' + g.kind + '"><div class="rule-title">' + icon(g.icon, 'icon-sm') + g.title + '</div><ul>' +
+      mine.map(function(item, n) {
+        var key = 'r-' + g.kind + '-' + n;
+        var why = item.sources.map(function(s, k) {
+          return '<div class="rule-source"><strong>' + escapeHtml(s.med) + '</strong>' +
+            (s.why ? ': ' + escapeHtml(s.why) : '') +
+            (s.quote ? ' <button class="source-btn" onclick="toggle(\'' + key + '-q' + k + '\')">' + icon('source', 'icon-sm') +
+              'See the source</button><div class="quote" id="' + key + '-q' + k + '">“' + escapeHtml(s.quote) + '”</div>' : '') +
+            '</div>';
+        }).join('');
+        return '<li><span class="rule-text">' + escapeHtml(item.text) + '</span>' +
+          (item.sources.length ? '<button class="why-btn" onclick="toggle(\'' + key + '\', this)">Why?' + icon('chevron') + '</button>' +
+            '<div class="why" id="' + key + '">' + why + '</div>' : '') + '</li>';
+      }).join('') + '</ul></div>';
+  }).join('') + '</div>';
+}
+
 // ── side effects ──
 
 // "The label of Metformin says" / "The labels of Metformin and Simvastatin say"
@@ -849,8 +910,10 @@ function loadAll() {
   return Promise.all([
     api('/api/medications'),
     api('/api/schedule?days=7&start=' + start),
-    api('/api/side-effects')
+    api('/api/side-effects'),
+    api('/api/today-rules?date=' + start)
   ]).then(function(res) {
+    renderRules(res[3].data.items || []);
     state.meds = res[0].data.medications || [];
     if (res[1].data.redirect) { window.location.href = res[1].data.redirect; return; }
     state.days = res[1].data.days || [];

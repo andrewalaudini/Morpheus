@@ -1,0 +1,30 @@
+{
+  "drug": "metformin",
+  "label_set_id": "1b9b6db9-1bac-4252-a03c-18dc0271f05f",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-10-01T06:33:47+00:00",
+  "topics": {
+    "alcohol": {
+      "verdict": "limit",
+      "advice": "Limit excessive alcohol intake",
+      "why": "Alcohol potentiates metformin\u2019s effect on lactate metabolism",
+      "quote": "Patients should be counselled against excessive alcohol intake, either acute or chronic, while receiving metformin.",
+      "quote_repaired_from": "Patients should be cautioned against excessive alcohol intake, either acute or chronic, while receiving metformin."
+    },
+    "grapefruit": null,
+    "dairy": null,
+    "caffeine": null,
+    "exercise": null,
+    "sun": null,
+    "driving": null,
+    "smoking": null
+  },
+  "dropped_unverified": [
+    {
+      "rule": "exercise",
+      "quote": "Hypoglycemia could occur when ... strenuous exercise is not compensated by caloric supplementation.",
+      "closest": "Hypoglycemia \u2014Hypoglycemia does not occur in patients receiving metformin alone under usual circumstances of use, but could occur when caloric intake is deficient, when strenuous exercise is not compensated by caloric supplementation, or during concomitant use with other glucose-lowering agents (such as sulfonylureas and insulin) or ethanol.",
+      "similarity": 0.44
+    }
+  ]
+}

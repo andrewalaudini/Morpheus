@@ -1,0 +1,27 @@
+{
+  "drug": "lisinopril",
+  "label_set_id": "34bb4602-ccff-4939-91b9-26a63bfd40f7",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-10-01T06:33:44+00:00",
+  "topics": {
+    "alcohol": null,
+    "grapefruit": null,
+    "dairy": null,
+    "caffeine": null,
+    "exercise": {
+      "verdict": "ok",
+      "advice": "Include regular exercise as part of blood pressure management",
+      "why": "Exercise is part of comprehensive cardiovascular risk management",
+      "quote": "Control of high blood pressure should be part of comprehensive cardiovascular risk management, including, as appropriate, lipid control, diabetes management, antithrombotic therapy, smoking cessation, exercise, and limited sodium intake."
+    },
+    "sun": null,
+    "driving": null,
+    "smoking": {
+      "verdict": "avoid",
+      "advice": "Quit smoking",
+      "why": "Smoking cessation is part of comprehensive blood pressure management",
+      "quote": "Control of high blood pressure should be part of comprehensive cardiovascular risk management, including, as appropriate, lipid control, diabetes management, antithrombotic therapy, smoking cessation, exercise, and limited sodium intake."
+    }
+  },
+  "dropped_unverified": []
+}

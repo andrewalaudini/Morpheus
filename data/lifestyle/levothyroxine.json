@@ -1,0 +1,17 @@
+{
+  "drug": "levothyroxine",
+  "label_set_id": "2f0657d5-3e5c-4249-bfaa-7f5ef1528672",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-10-01T06:33:41+00:00",
+  "topics": {
+    "alcohol": null,
+    "grapefruit": null,
+    "dairy": null,
+    "caffeine": null,
+    "exercise": null,
+    "sun": null,
+    "driving": null,
+    "smoking": null
+  },
+  "dropped_unverified": []
+}

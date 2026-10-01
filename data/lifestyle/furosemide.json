@@ -1,0 +1,27 @@
+{
+  "drug": "furosemide",
+  "label_set_id": "3d312ab0-589c-427b-84da-18887244bfc9",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-10-01T06:33:40+00:00",
+  "topics": {
+    "alcohol": {
+      "verdict": "caution",
+      "advice": "Be cautious when drinking alcohol",
+      "why": "Orthostatic hypotension may be aggravated by alcohol",
+      "quote": "Orthostatic hypotension may occur and be aggravated by alcohol, barbiturates or narcotics."
+    },
+    "grapefruit": null,
+    "dairy": null,
+    "caffeine": null,
+    "exercise": null,
+    "sun": {
+      "verdict": "caution",
+      "advice": "Limit exposure to sunlight",
+      "why": "Skin may be more sensitive to sunlight while taking furosemide",
+      "quote": "The skin of some patients may be more sensitive to the effects of sunlight while taking furosemide."
+    },
+    "driving": null,
+    "smoking": null
+  },
+  "dropped_unverified": []
+}

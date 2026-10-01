@@ -1,0 +1,32 @@
+{
+  "drug": "simvastatin",
+  "label_set_id": "3f6fad0b-0278-433f-86db-761b673a5803",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-10-01T06:33:50+00:00",
+  "topics": {
+    "alcohol": {
+      "verdict": "caution",
+      "advice": "Limit alcohol consumption",
+      "why": "Increases risk of hepatic injury",
+      "quote": "Patients who consume substantial quantities of alcohol and/or have a history of liver disease may be at increased risk for hepatic injury."
+    },
+    "grapefruit": {
+      "verdict": "avoid",
+      "advice": "Avoid grapefruit juice",
+      "why": "Raises simvastatin levels and myopathy risk",
+      "quote": "Avoid grapefruit juice when taking simvastatin."
+    },
+    "dairy": null,
+    "caffeine": null,
+    "exercise": {
+      "verdict": "ok",
+      "advice": "Continue regular exercise",
+      "why": "Recommended as part of lifestyle measures",
+      "quote": "Optimize lifestyle measures, including regular exercise, maintaining a healthy body weight, and making healthy food choices."
+    },
+    "sun": null,
+    "driving": null,
+    "smoking": null
+  },
+  "dropped_unverified": []
+}

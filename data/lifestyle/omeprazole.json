@@ -1,0 +1,17 @@
+{
+  "drug": "omeprazole",
+  "label_set_id": "062800b1-790a-41c3-a8be-94143d2c7fb6",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-10-01T06:33:48+00:00",
+  "topics": {
+    "alcohol": null,
+    "grapefruit": null,
+    "dairy": null,
+    "caffeine": null,
+    "exercise": null,
+    "sun": null,
+    "driving": null,
+    "smoking": null
+  },
+  "dropped_unverified": []
+}

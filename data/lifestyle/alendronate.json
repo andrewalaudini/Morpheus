@@ -1,0 +1,37 @@
+{
+  "drug": "alendronate",
+  "label_set_id": "c7e470d6-508e-466e-a78d-060bbbc9745c",
+  "model": "openai/gpt-oss-120b",
+  "extracted_at": "2026-10-01T06:33:33+00:00",
+  "topics": {
+    "alcohol": {
+      "verdict": "limit",
+      "advice": "Limit excessive alcohol consumption",
+      "why": "It should be modified as a behavioral factor",
+      "quote": "Weight-bearing exercise should be considered along with the modification of certain behavioral factors, such as cigarette smoking and/or excessive alcohol consumption, if these factors exist."
+    },
+    "grapefruit": null,
+    "dairy": null,
+    "caffeine": {
+      "verdict": "avoid",
+      "advice": "Do not take alendronate with coffee or juice",
+      "why": "These drinks markedly reduce absorption",
+      "quote": "Do not take alendronate sodium tablets , USP with mineral water, coffee, tea, soda, or juice."
+    },
+    "exercise": {
+      "verdict": "ok",
+      "advice": "Include weight\u2011bearing exercise",
+      "why": "It should be considered for bone health",
+      "quote": "Weight-bearing exercise should be considered along with the modification of certain behavioral factors, such as cigarette smoking and/or excessive alcohol consumption, if these factors exist."
+    },
+    "sun": null,
+    "driving": null,
+    "smoking": {
+      "verdict": "avoid",
+      "advice": "Avoid smoking",
+      "why": "It should be modified as a behavioral factor",
+      "quote": "Weight-bearing exercise should be considered along with the modification of certain behavioral factors, such as cigarette smoking and/or excessive alcohol consumption, if these factors exist."
+    }
+  },
+  "dropped_unverified": []
+}

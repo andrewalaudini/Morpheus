@@ -11,6 +11,8 @@ from database import (init_db, create_user, get_user_by_username, get_user_by_id
 import rxnorm
 import extractor
 import side_effects
+import lifestyle
+import scheduler
 from scheduler import build_schedule
 
 app = Flask(__name__)
@@ -254,6 +256,10 @@ def api_medications():
     warning = None
     try:
         extractor.get_rules(ingredient)
+        try:
+            lifestyle.get_lifestyle(ingredient)
+        except Exception:
+            pass  # timing rules still work; Today's rules just won't cover alcohol, sun, etc. for this drug
     except Exception:
         warning = ("Morpheus couldn't read this drug's label, so it has no timing rules yet. "
                    "Ask your pharmacist when to take it.")
@@ -409,6 +415,128 @@ def api_schedule():
                    {'name': 'Dinner', 'time': routine['dinner_time']},
                    {'name': 'Bedtime', 'time': routine['bed_time']}],
     })
+
+
+# ── TODAY'S RULES ──
+
+WHEN_WORDS = {'morning': 'in the morning', 'evening': 'in the evening', 'bedtime': 'at bedtime'}
+VERDICT_KIND = {'avoid': 'dont', 'limit': 'careful', 'caution': 'careful', 'ok': 'do'}
+KIND_ORDER = {'dont': 0, 'careful': 1, 'do': 2, 'unknown': 3}
+
+
+DUPLICATE_TIMING = re.compile(r'meal|food|empty stomach|morning|evening|bedtime', re.I)
+LIFESTYLE_WORDS = re.compile('|'.join(p for _, p in lifestyle.TOPICS.values()), re.I)
+
+
+def unverified_paths(name):
+    """Rule paths whose quotes failed the label check at extraction time."""
+    try:
+        with open(extractor.rules_path(name)) as f:
+            return {u['rule'] for u in json.load(f).get('unverified_quotes', [])}
+    except (OSError, ValueError):
+        return set()
+
+
+def source(med, quote, why=None):
+    return {'med': med, 'why': why, 'quote': quote}
+
+
+def todays_rules(meds):
+    """Plain do / don't / be-careful bullets for today's medications, each with its label sources."""
+    objs = [scheduler.Med({'name': m['display_name'], 'ingredient': m['ingredient'], 'times_per_day': m['times_per_day']},
+                          scheduler.load_rules(m['ingredient'] or m['display_name'])) for m in meds]
+    unverified = {m['display_name']: unverified_paths(m['ingredient'] or m['display_name']) for m in meds}
+    items, extras, has_rule = [], [], set()
+
+    # When to take each pill (the same rules the scheduler follows)
+    for med in objs:
+        parts, sources = [], []
+        if med.first_of_day:
+            parts.append(f'first thing, at least {med.empty_before} min before any food, drink or other pill')
+            sources.append(source(med.name, med.food_quote))
+        elif med.food == 'empty_stomach':
+            parts.append(f'on an empty stomach, at least {med.empty_before} min before food')
+            sources.append(source(med.name, med.food_quote))
+        elif med.food == 'with_food':
+            parts.append('with a meal')
+            sources.append(source(med.name, med.food_quote))
+        elif med.food == 'before_meal':
+            parts.append('before a meal')
+            sources.append(source(med.name, med.food_quote))
+        if med.time:
+            parts.insert(0, WHEN_WORDS.get(med.time, med.time))
+            if med.time_quote and med.time_quote != med.food_quote:
+                sources.append(source(med.name, med.time_quote))
+        if parts:
+            items.append({'kind': 'do', 'text': f'Take {med.name} ' + ', '.join(parts), 'sources': sources})
+            has_rule.add(med.name)
+        for i, other in enumerate(med.rules.get('other_instructions') or []):
+            text = other.get('instruction') or ''
+            if not text or not other.get('quote') or f'other_instructions[{i}]' in unverified[med.name]:
+                continue  # never show an instruction whose quote isn't really on the label
+            if (med.food or med.time) and DUPLICATE_TIMING.search(text) or LIFESTYLE_WORDS.search(text):
+                continue  # already a bullet above, or covered under everyday activities below
+            extras.append({'kind': 'do', 'text': f"{med.name}: {text.rstrip('.')}",
+                           'sources': [source(med.name, other['quote'])]})
+            has_rule.add(med.name)
+
+    # Spacing between pills, one bullet per pair
+    pairs = {}
+    for s in scheduler.separations(objs):
+        if s['from'] == 'any other medication':
+            continue
+        key = tuple(sorted((s['a'].name, s['b'].name)))
+        pairs.setdefault(key, []).append(s)
+    for (x, y), seps in pairs.items():
+        s = max(seps, key=lambda s: max(v or 0 for v in (s['before'], s['after'])))
+        before, after = s['before'], s['after']
+        if before and after and before != after:
+            text = f"Take {s['a'].name} at least {before / 60:g} h before or {after / 60:g} h after {s['b'].name}"
+        else:
+            text = f"Keep {x} and {y} at least {(before or after) / 60:g} hours apart"
+        items.append({'kind': 'do', 'text': text, 'sources': [source(s['a'].name, s['quote'])]})
+        has_rule.update((x, y))
+
+    items += extras
+
+    # Everyday activities, from what each label says
+    not_mentioned = []
+    for topic, (title, _) in lifestyle.TOPICS.items():
+        said = []
+        for m in meds:
+            advice = (lifestyle.load_cached(m['ingredient'] or m['display_name']) or {}).get(topic)
+            if advice:
+                said.append((m['display_name'], advice))
+        if not said:
+            not_mentioned.append(title.lower())
+            continue
+        strongest = min(said, key=lambda x: ['avoid', 'limit', 'caution', 'ok'].index(x[1]['verdict']))
+        names = ', '.join(name for name, _ in said)
+        items.append({'kind': VERDICT_KIND[strongest[1]['verdict']], 'topic': title,
+                      'text': f"{strongest[1]['advice'].rstrip('.')} ({names})",
+                      'sources': [source(name, a['quote'], a.get('why')) for name, a in said]})
+
+    for med in objs:
+        if med.name not in has_rule:
+            items.append({'kind': 'unknown', 'text': f'{med.name}: the label gives no timing rule. Ask your pharmacist.',
+                          'sources': []})
+    if not_mentioned:
+        items.append({'kind': 'unknown', 'sources': [],
+                      'text': 'Your labels don\'t mention ' + ', '.join(not_mentioned[:-1]) +
+                              (' or ' if len(not_mentioned) > 1 else '') + not_mentioned[-1] +
+                              '. Ask your pharmacist if they matter for you.'})
+    items.sort(key=lambda i: KIND_ORDER[i['kind']])
+    return items
+
+
+@app.route('/api/today-rules')
+def api_today_rules():
+    user = get_current_user()
+    if not user:
+        return jsonify({'error': 'Not logged in'}), 401
+    day = parse_date(request.args.get('date')) or date.today()
+    meds = [m for m in get_medications(user['id']) if taking_on(m, day)]
+    return jsonify({'items': todays_rules(meds) if meds else []})
 
 
 # ── SIDE-EFFECT LOG ──
