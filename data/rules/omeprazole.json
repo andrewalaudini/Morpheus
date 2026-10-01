@@ -3,12 +3,12 @@
   "label_set_id": "062800b1-790a-41c3-a8be-94143d2c7fb6",
   "label_effective_time": "20260801",
   "model": "openai/gpt-oss-120b",
-  "extracted_at": "2026-09-27T16:00:30+00:00",
+  "extracted_at": "2026-10-01T07:12:36+00:00",
   "rules": {
     "frequency": {
       "times_per_day": 1,
       "min_hours_between_doses": null,
-      "quote": "20 mg once daily"
+      "quote": "once daily"
     },
     "food": {
       "requirement": "before_meal",
@@ -21,28 +21,23 @@
       "when": null,
       "quote": null
     },
-    "separations": [
-      {
-        "from": "clopidogrel",
-        "hours_before": 12,
-        "hours_after": 12,
-        "quote": "the drugs were administered 12 hours apart"
-      },
-      {
-        "from": "atazanavir",
-        "hours_before": 2,
-        "hours_after": null,
-        "quote": "omeprazole (40 mg daily, 2 hours before atazanavir)"
-      }
-    ],
+    "separations": [],
     "other_instructions": [
+      {
+        "instruction": "Antacids may be used concomitantly with omeprazole delayed-release capsules.",
+        "quote": "Antacids may be used concomitantly with omeprazole delayed-release capsules."
+      },
       {
         "instruction": "Swallow omeprazole delayed-release capsules whole; do not chew.",
         "quote": "Swallow omeprazole delayed-release capsules whole; do not chew."
       },
       {
-        "instruction": "If unable to swallow, open capsule and mix pellets with applesauce before swallowing.",
-        "quote": "Place one tablespoon of applesauce into a clean container... Open the capsule... Mix the pellets with the applesauce. Swallow applesauce and pellets immediately with a glass of cool water"
+        "instruction": "If a dose is missed, administer as soon as possible. However, if the next scheduled dose is due, do not take the missed dose, and take the next dose on time. Do not take two doses at one time to make up for a missed dose.",
+        "quote": "If a dose is missed, administer as soon as possible. However, if the next scheduled dose is due, do not take the missed dose, and take the next dose on time. Do not take two doses at one time to make up for a missed dose."
+      },
+      {
+        "instruction": "avoid using with clopidogrel",
+        "quote": "administering clopidogrel and omeprazole at different times does not prevent their interaction"
       }
     ],
     "missed_dose": {
@@ -93,12 +88,5 @@
       "timing_or_food_linked": []
     }
   },
-  "unverified_quotes": [
-    {
-      "rule": "other_instructions[1]",
-      "quote": "Place one tablespoon of applesauce into a clean container... Open the capsule... Mix the pellets with the applesauce. Swallow applesauce and pellets immediately with a glass of cool water",
-      "closest": "Place one tablespoon of applesauce into a clean container (e.g., empty bowl).",
-      "similarity": 0.52
-    }
-  ]
+  "unverified_quotes": []
 }

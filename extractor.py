@@ -58,7 +58,13 @@ Return one JSON object with exactly these keys:
     "timing_or_food_linked": [{"effect": str, "linked_to": str, "quote": str}]
   }
 }
-Use typical adult oral dosing for frequency. List at most 8 common and 8 serious side effects.'''
+Use typical adult oral dosing for frequency. List at most 8 common and 8 serious side effects.
+
+Separations must come from an instruction about spacing doses (e.g. "take at least 4 hours apart from X").
+Never build one from a clinical-study or pharmacokinetic description ("subjects were given...", "the drugs
+were administered 12 hours apart"). If the label says spacing does NOT help ("even when administered 12 hours
+apart", "administering at different times does not prevent the interaction"), there is no safe spacing: do not
+list a separation; put it in other_instructions as "avoid using with X" with that quote.'''
 
 
 def _label_text(label):

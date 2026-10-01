@@ -13,12 +13,19 @@ Grading was done by comparing the extracted rules with `answer_key.md` cell by c
 
 Counting a half as half: **55.5 / 72 (77%)** overall, **27.5 / 32 (86%)** for the scheduling rules.
 
+**After fixing error 1** (prompt change below, omeprazole re-extracted): the omeprazole separations cell becomes ✓,
+so **52 ✓ / 9 ½ / 11 ✗ → 56.5 / 72 (78%)** overall and **27 ✓ / 3 ½ / 2 ✗ → 28.5 / 32 (89%)** for the
+scheduling rules. The other seven drugs were not re-extracted, so their cells are unchanged.
+
 ## The errors that matter
 
 1. **Omeprazole + clopidogrel (✗, safety-relevant).** The AI extracted "keep 12 hours apart". The label says the
    opposite: *"Concomitant use of clopidogrel with 80 mg omeprazole reduces the pharmacological activity of
    clopidogrel, even when administered 12 hours apart."* Spacing doesn't help; the quote check passed because the
    fragment exists on the label. Same pattern for atazanavir (a pharmacokinetic study description, not an instruction).
+   **Fixed:** the extraction prompt now forbids separations built from study descriptions and treats "even when
+   administered N hours apart" as *no safe spacing* ("avoid using with X" instead). Re-extracted, omeprazole has no
+   separations and an instruction "avoid using with clopidogrel" quoting the label.
 2. **Furosemide time of day (✗).** The label gives example times: *"once or twice daily (e.g., at 8 am and 2 pm)"*.
    The AI found no time rule, so Morpheus says "no timing rule — ask your pharmacist".
 3. **Metformin separations (✗, harmless).** "Radiocontrast study" and "surgical procedure" were filed as separations
