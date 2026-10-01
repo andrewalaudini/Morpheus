@@ -423,6 +423,18 @@ VERDICT_KIND = {'avoid': 'dont', 'limit': 'careful', 'caution': 'careful'}
 VERDICT_ORDER = ['avoid', 'limit', 'caution']
 
 
+def without_drug_names(advice, meds):
+    """Keep the list short: which drug says it is in Why?. "while taking ciprofloxacin" -> gone,
+    "how ciprofloxacin affects you" -> "how your medicine affects you"."""
+    text = advice.rstrip('.')
+    for m in meds:
+        for name in {m['display_name'], m['ingredient'] or ''} - {''}:
+            pattern = re.escape(name)
+            text = re.sub(rf'\s*(while|when) (taking|on|using) {pattern}\b', '', text, flags=re.I)
+            text = re.sub(rf'\b{pattern}\b', 'your medicine', text, flags=re.I)
+    return text
+
+
 def todays_rules(meds):
     """How today's medications affect the rest of the day (alcohol, sun, driving...), each with its
     label sources. Returns (items, topics no label mentions)."""
@@ -440,7 +452,7 @@ def todays_rules(meds):
             continue  # nothing to avoid or watch (a label saying "exercise is fine" needs no warning)
         strongest = min(warnings, key=lambda x: VERDICT_ORDER.index(x[1]['verdict']))
         items.append({'kind': VERDICT_KIND[strongest[1]['verdict']], 'topic': title,
-                      'text': f"{strongest[1]['advice'].rstrip('.')} ({', '.join(name for name, _ in warnings)})",
+                      'text': without_drug_names(strongest[1]['advice'], meds),
                       'sources': [{'med': name, 'why': a.get('why'), 'quote': a['quote']} for name, a in warnings]})
     items.sort(key=lambda i: i['kind'] != 'dont')
     return items, not_mentioned
