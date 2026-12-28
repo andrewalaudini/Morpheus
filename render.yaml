@@ -1,0 +1,21 @@
+# Render Blueprint for Morpheus.
+# Render → New → Blueprint → pick this repo. It asks for the values marked sync: false.
+services:
+  - type: web
+    name: morpheus
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    # One worker: the free plan has 512 MB, and SQLite prefers a single writer.
+    # Adding a new drug reads its label with the LLM, which can take ~30 s.
+    startCommand: gunicorn app:app --workers 1 --timeout 90
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
